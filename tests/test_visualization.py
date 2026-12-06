@@ -55,12 +55,12 @@ class VisualizationTests(unittest.TestCase):
                 "latitude": latitude,
                 "longitude": longitude,
                 "indicator": indicator,
-                "slope_per_decade": value + index,
+                "slope_per_decade": index,
             }
             for index, (latitude, longitude) in enumerate(
                 ((46.5, 17.0), (46.5, 18.0), (47.5, 19.0))
             )
-            for value, indicator in enumerate(indicators)
+            for indicator in indicators
         ]
         boundary = Polygon([
             (16.0, 46.0),
@@ -82,6 +82,8 @@ class VisualizationTests(unittest.TestCase):
                 self.assertTrue(image_path.is_file())
                 self.assertTrue(image_path.read_bytes().startswith(b"\x89PNG"))
                 self.assertIn("No interpolation", entry["description"])
+                self.assertIn("Median: +1.00", entry["description"])
+                self.assertIn("positive at 2/3 points", entry["description"])
 
 
 if __name__ == "__main__":

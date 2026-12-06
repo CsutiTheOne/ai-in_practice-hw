@@ -564,7 +564,7 @@
     ],
     "horizon": [
       2026,
-      2035
+      2050
     ],
     "model": "ordinary least squares linear regression",
     "baseline": "constant training-period mean",
@@ -1187,6 +1187,66 @@
       {
         "year": 2035,
         "value": 12.240710359589293
+      },
+      {
+        "year": 2036,
+        "value": 12.267632883837166
+      },
+      {
+        "year": 2037,
+        "value": 12.294555408085039
+      },
+      {
+        "year": 2038,
+        "value": 12.321477932332911
+      },
+      {
+        "year": 2039,
+        "value": 12.348400456580784
+      },
+      {
+        "year": 2040,
+        "value": 12.375322980828656
+      },
+      {
+        "year": 2041,
+        "value": 12.402245505076536
+      },
+      {
+        "year": 2042,
+        "value": 12.429168029324408
+      },
+      {
+        "year": 2043,
+        "value": 12.456090553572281
+      },
+      {
+        "year": 2044,
+        "value": 12.483013077820154
+      },
+      {
+        "year": 2045,
+        "value": 12.509935602068026
+      },
+      {
+        "year": 2046,
+        "value": 12.536858126315906
+      },
+      {
+        "year": 2047,
+        "value": 12.563780650563778
+      },
+      {
+        "year": 2048,
+        "value": 12.590703174811651
+      },
+      {
+        "year": 2049,
+        "value": 12.617625699059523
+      },
+      {
+        "year": 2050,
+        "value": 12.644548223307396
       }
     ],
     "extrapolation_warning": "Conditional extrapolation, not a physical climate forecast. Emissions, nonlinear change, and natural variability are not modeled.",
@@ -1222,10 +1282,34 @@
       "description": "Days per year with local daily maximum temperature at least 30 °C."
     },
     {
-      "key": "heatwaves",
-      "path": "assets/charts/heatwaves.svg",
-      "title": "Heatwave indicators",
-      "description": "Five sampled-location estimate heatwave metrics using continuous qualifying temperature runs."
+      "key": "heatwave_event_count",
+      "path": "assets/charts/heatwave_event_count.svg",
+      "title": "Heatwave events",
+      "description": "Number of qualifying heatwave events beginning each year. Sampled-location estimate using the existing qualifying heatwave definition."
+    },
+    {
+      "key": "heatwave_total_days",
+      "path": "assets/charts/heatwave_total_days.svg",
+      "title": "Heatwave days",
+      "description": "Qualifying heatwave days in each calendar year. Sampled-location estimate using the existing qualifying heatwave definition."
+    },
+    {
+      "key": "heatwave_average_duration",
+      "path": "assets/charts/heatwave_average_duration.svg",
+      "title": "Average heatwave duration",
+      "description": "Average duration of qualifying events beginning each year. Sampled-location estimate using the existing qualifying heatwave definition."
+    },
+    {
+      "key": "heatwave_longest_duration",
+      "path": "assets/charts/heatwave_longest_duration.svg",
+      "title": "Longest heatwave duration",
+      "description": "Longest qualifying event duration among events beginning each year. Sampled-location estimate using the existing qualifying heatwave definition."
+    },
+    {
+      "key": "heatwave_intensity",
+      "path": "assets/charts/heatwave_intensity.svg",
+      "title": "Heatwave intensity",
+      "description": "Mean daily temperature on qualifying heatwave days. Sampled-location estimate using the existing qualifying heatwave definition."
     },
     {
       "key": "precipitation_annual",
@@ -1240,10 +1324,28 @@
       "description": "Annual sampled-location estimate precipitation minus its 1961-1990 reference mean."
     },
     {
-      "key": "seasonal_precipitation",
-      "path": "assets/charts/seasonal_precipitation.svg",
-      "title": "Seasonal precipitation",
-      "description": "Sampled-location estimate precipitation totals: DJF winter (Dec-Feb), MAM spring (Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
+      "key": "seasonal_precipitation_DJF",
+      "path": "assets/charts/seasonal_precipitation_DJF.svg",
+      "title": "Winter (Dec-Feb) precipitation",
+      "description": "Winter (Dec-Feb) precipitation total in mm; sampled-location estimate. DJF is assigned to the year in which January and February occur."
+    },
+    {
+      "key": "seasonal_precipitation_MAM",
+      "path": "assets/charts/seasonal_precipitation_MAM.svg",
+      "title": "Spring (Mar-May) precipitation",
+      "description": "Spring (Mar-May) precipitation total in mm; sampled-location estimate."
+    },
+    {
+      "key": "seasonal_precipitation_JJA",
+      "path": "assets/charts/seasonal_precipitation_JJA.svg",
+      "title": "Summer (Jun-Aug) precipitation",
+      "description": "Summer (Jun-Aug) precipitation total in mm; sampled-location estimate."
+    },
+    {
+      "key": "seasonal_precipitation_SON",
+      "path": "assets/charts/seasonal_precipitation_SON.svg",
+      "title": "Autumn (Sep-Nov) precipitation",
+      "description": "Autumn (Sep-Nov) precipitation total in mm; sampled-location estimate."
     },
     {
       "key": "rainy_days",
@@ -1260,32 +1362,32 @@
     {
       "key": "extrapolation",
       "path": "assets/charts/extrapolation.svg",
-      "title": "Temperature outlook to 2035",
-      "description": "Sampled-location estimate and dashed linear extrapolation; no uncertainty band."
+      "title": "Temperature outlook through 2050",
+      "description": "Sampled-location estimate and dashed linear extrapolation through 2050; not validated beyond the last observation (2025); no uncertainty band."
     },
     {
       "key": "map_annual_mean_temperature",
       "path": "assets/maps/annual_mean_temperature_trend.png",
       "title": "Annual mean temperature trend",
-      "description": "Sen slope (°C per decade) at 11 actual ERA5 sample locations inside the supplied Hungary boundary. No interpolation."
+      "description": "Colors show Sen slope (°C per decade) at 11 ERA5 sample locations. Median: +0.26; positive at 11/11 points. No interpolation."
     },
     {
       "key": "map_annual_precipitation",
       "path": "assets/maps/annual_precipitation_trend.png",
       "title": "Annual precipitation trend",
-      "description": "Sen slope (mm per decade) at 11 actual ERA5 sample locations inside the supplied Hungary boundary. No interpolation."
+      "description": "Colors show Sen slope (mm per decade) at 11 ERA5 sample locations. Median: +0.56; positive at 7/11 points. No interpolation."
     },
     {
       "key": "map_heatwave_total_days",
       "path": "assets/maps/heatwave_total_days_trend.png",
       "title": "Annual heatwave days trend",
-      "description": "Sen slope (days per decade) at 11 actual ERA5 sample locations inside the supplied Hungary boundary. No interpolation."
+      "description": "Colors show Sen slope (days per decade) at 11 ERA5 sample locations. Median: +1.50; positive at 11/11 points. No interpolation."
     },
     {
       "key": "map_consecutive_dry_days",
       "path": "assets/maps/consecutive_dry_days_trend.png",
       "title": "Annual consecutive dry days trend",
-      "description": "Sen slope (days per decade) at 11 actual ERA5 sample locations inside the supplied Hungary boundary. No interpolation."
+      "description": "Colors show Sen slope (days per decade) at 11 ERA5 sample locations. Median: +0.00; positive at 3/11 points. No interpolation."
     }
   ]
 }

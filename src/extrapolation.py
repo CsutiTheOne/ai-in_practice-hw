@@ -3,7 +3,7 @@ import json
 import numpy as np
 import pandas as pd
 
-from src.config import MODEL_OUTPUT
+from src.config import MODEL_HORIZON_YEAR, MODEL_OUTPUT, STUDY_END_YEAR
 
 
 def fit_linear_model(years: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, float]:
@@ -72,7 +72,7 @@ def extrapolate_temperature(
             "year": int(year),
             "value": float(full_coefficients[0] + full_coefficients[1] * year),
         }
-        for year in range(2026, 2036)
+        for year in range(STUDY_END_YEAR + 1, MODEL_HORIZON_YEAR + 1)
     ]
 
     model = {
@@ -80,7 +80,7 @@ def extrapolate_temperature(
         "national_stage_ready": national_ready,
         "train_period": [1956, 2005],
         "test_period": [2006, 2025],
-        "horizon": [2026, 2035],
+        "horizon": [STUDY_END_YEAR + 1, MODEL_HORIZON_YEAR],
         "model": "ordinary least squares linear regression",
         "baseline": "constant training-period mean",
         "baseline_training_mean_c": training_mean,

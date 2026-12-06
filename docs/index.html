@@ -65,26 +65,81 @@
             <h3>Hot days</h3>
             <p id="hot-finding">Loading hot-day trend...</p>
           </div>
-          <div class="step" data-chart="heatwaves">
-            <h3>Heatwaves</h3>
-            <p id="heatwave-definition">Events require at least three consecutive calendar days with daily mean temperature at or above 25 °C.</p>
+          <div class="step" data-chart="heatwave_event_count">
+            <h3>Heatwave events</h3>
+            <p>Number of qualifying events beginning each year. Each event requires at least three consecutive days with daily mean temperature at or above 25 °C.</p>
+            <p class="trend-finding" data-trend-indicator="heatwave_event_count">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="heatwave_total_days">
+            <h3>Heatwave days</h3>
+            <p>Qualifying heatwave days in each calendar year.</p>
+            <p class="trend-finding" data-trend-indicator="heatwave_total_days">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="heatwave_average_duration">
+            <h3>Average heatwave duration</h3>
+            <p>Average duration of qualifying events beginning each year.</p>
+            <p class="trend-finding" data-trend-indicator="heatwave_average_duration">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="heatwave_longest_duration">
+            <h3>Longest heatwave duration</h3>
+            <p>Longest qualifying event duration among events beginning each year.</p>
+            <p class="trend-finding" data-trend-indicator="heatwave_longest_duration">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="heatwave_intensity">
+            <h3>Heatwave intensity</h3>
+            <p>Mean daily temperature on qualifying heatwave days.</p>
+            <p class="trend-finding" data-trend-indicator="heatwave_intensity">Loading trend...</p>
           </div>
         </div>
         <div class="sticky-figure">
           <img id="heat-sticky" src="assets/charts/hot_days.svg"
-               alt="Annual hot days for the available local ERA5 location">
+               alt="Annual hot-day count estimate from sampled ERA5 locations">
         </div>
       </section>
 
-      <section id="chapter-5" class="chapter">
-        <header><p class="eyebrow">Chapter 5</p><h2>Changing Rainfall</h2></header>
-        <div class="figure-grid">
-          <figure><img src="assets/charts/precipitation_annual.svg" alt="Annual precipitation totals"><figcaption>Annual precipitation</figcaption></figure>
-          <figure>          <img src="assets/charts/precipitation_anomaly.svg" alt="Annual precipitation anomalies"><figcaption>Relative to the 1961-1990 sampled mean</figcaption></figure>
-          <figure><img src="assets/charts/seasonal_precipitation.svg" alt="Four panels of seasonal precipitation"><figcaption>DJF is winter (Dec-Feb), MAM spring (Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov).</figcaption></figure>
-          <figure><img src="assets/charts/rainy_days.svg" alt="Annual rainy days"><figcaption>Days with at least 1 mm</figcaption></figure>
+      <section id="chapter-5" class="chapter sticky-chapter">
+        <div class="chapter-steps">
+          <header><p class="eyebrow">Chapter 5</p><h2>Changing Rainfall</h2></header>
+          <div class="step" data-chart="precipitation_annual">
+            <h3>Annual precipitation</h3>
+            <p>Total precipitation per year across the weighted sample.</p>
+            <p class="trend-finding" data-trend-indicator="annual_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="precipitation_anomaly">
+            <h3>Compared with the baseline</h3>
+            <p>Annual precipitation difference from the 1961-1990 sample mean; positive values are wetter than that baseline.</p>
+            <p class="trend-finding" data-trend-indicator="annual_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="seasonal_precipitation_DJF">
+            <h3>Winter (DJF)</h3>
+            <p>Total precipitation from December through February. DJF is assigned to the year containing January and February.</p>
+            <p class="trend-finding" data-trend-indicator="DJF_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="seasonal_precipitation_MAM">
+            <h3>Spring (MAM)</h3>
+            <p>Total precipitation from March through May.</p>
+            <p class="trend-finding" data-trend-indicator="MAM_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="seasonal_precipitation_JJA">
+            <h3>Summer (JJA)</h3>
+            <p>Total precipitation from June through August.</p>
+            <p class="trend-finding" data-trend-indicator="JJA_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="seasonal_precipitation_SON">
+            <h3>Autumn (SON)</h3>
+            <p>Total precipitation from September through November.</p>
+            <p class="trend-finding" data-trend-indicator="SON_precipitation">Loading trend...</p>
+          </div>
+          <div class="step" data-chart="rainy_days">
+            <h3>Rainy days</h3>
+            <p>Days per year with at least 1 mm of precipitation.</p>
+            <p class="trend-finding" data-trend-indicator="rainy_days">Loading trend...</p>
+          </div>
         </div>
-        <p id="rain-finding">Loading precipitation trend...</p>
+        <div class="sticky-figure">
+          <img id="rain-sticky" src="assets/charts/precipitation_annual.svg"
+               alt="Annual precipitation total across the weighted ERA5 sample">
+        </div>
       </section>
 
       <section id="chapter-6" class="chapter">
@@ -96,24 +151,47 @@
         <p id="cdd-finding">Loading CDD trend...</p>
       </section>
 
-      <section id="chapter-7" class="chapter">
-        <header><p class="eyebrow">Chapter 7</p><h2>A Changing Landscape</h2></header>
-        <div id="map-unavailable" class="map-block">
-          <strong>Maps unavailable until national readiness is confirmed</strong>
-          <p id="map-warning">The supplied boundary and sample have not yet passed validation. No map, interpolation, or filled national heatmap is shown.</p>
+      <section id="chapter-7" class="chapter sticky-chapter">
+        <div class="chapter-steps">
+          <header><p class="eyebrow">Chapter 7</p><h2>A Changing Landscape</h2></header>
+          <div id="map-unavailable" class="map-block">
+            <strong>Maps unavailable until national readiness is confirmed</strong>
+            <p id="map-warning">The supplied boundary and sample have not yet passed validation. No map, interpolation, or filled national heatmap is shown.</p>
+          </div>
+          <div id="map-steps" hidden>
+            <div class="step" data-chart="map_annual_mean_temperature">
+              <h3>Annual mean temperature trend</h3>
+              <p class="map-finding">Loading map summary...</p>
+            </div>
+            <div class="step" data-chart="map_annual_precipitation">
+              <h3>Annual precipitation trend</h3>
+              <p class="map-finding">Loading map summary...</p>
+            </div>
+            <div class="step" data-chart="map_heatwave_total_days">
+              <h3>Heatwave days trend</h3>
+              <p class="map-finding">Loading map summary...</p>
+            </div>
+            <div class="step" data-chart="map_consecutive_dry_days">
+              <h3>Consecutive dry days trend</h3>
+              <p class="map-finding">Loading map summary...</p>
+            </div>
+          </div>
+          <p id="map-method" hidden>Colors show Sen slopes at actual sample locations only. The sparse sample does not imply continuous national coverage.</p>
         </div>
-        <div id="map-grid" class="figure-grid" hidden></div>
-        <p id="map-method" hidden>Sen slopes are shown only at the actual ERA5 sample coordinates. The sparse sample does not imply continuous national coverage.</p>
+        <div id="map-figure" class="sticky-figure" hidden>
+          <img id="map-sticky" src="assets/maps/annual_mean_temperature_trend.png"
+               alt="Annual mean temperature trend at sampled ERA5 locations in Hungary">
+        </div>
       </section>
 
       <section id="chapter-8" class="chapter">
-        <header><p class="eyebrow">Chapter 8</p><h2>Looking Ahead to 2035</h2></header>
+        <header><p class="eyebrow">Chapter 8</p><h2>Looking Ahead to 2050</h2></header>
         <figure>
-          <img id="extrapolation-chart" src="assets/charts/extrapolation.svg" alt="Sampled annual mean temperature and linear extrapolation through 2035">
+          <img id="extrapolation-chart" src="assets/charts/extrapolation.svg" alt="Sampled annual mean temperature and conditional linear extrapolation through 2050">
           <figcaption>Dashed extrapolation, no uncertainty band.</figcaption>
         </figure>
         <div id="model-findings" class="model-grid"></div>
-        <p><strong>Caveat:</strong> this is conditional extrapolation, not a physical climate forecast. Emissions, nonlinear change, and natural variability are not modelled.</p>
+        <p><strong>Caveat:</strong> this is a conditional linear extrapolation, not a physical climate forecast. Its 2050 endpoint extends 25 years beyond the last observation and is not validated at that horizon. Emissions, nonlinear change, and natural variability are not modelled; no uncertainty band is shown.</p>
       </section>
 
       <section id="chapter-9" class="chapter behind">
@@ -124,7 +202,7 @@
           <dt>Aggregation</dt><dd id="aggregation-description">Loading sample aggregation method...</dd>
           <dt>Boundary</dt><dd id="boundary-attribution">Loading boundary source and license...</dd>
           <dt>Tests</dt><dd>Two-sided Mann-Kendall tests and Sen slopes use unsmoothed annual values. Results are exploratory and not adjusted for multiple testing.</dd>
-          <dt>Model</dt><dd>OLS temperature trend trained on 1956-2005, tested on 2006-2025, and refitted for a 2035 endpoint.</dd>
+          <dt>Model</dt><dd>OLS temperature trend trained on 1956-2005 and evaluated on 2006-2025, then refitted on 1956-2025 for conditional linear extrapolation through 2050. The holdout does not validate future values; no uncertainty band is shown.</dd>
           <dt>Attribution</dt><dd>ERA5/Copernicus and Open-Meteo as applicable. Reanalysis combines observations and a physical model.</dd>
         </dl>
       </section>

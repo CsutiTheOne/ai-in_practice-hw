@@ -20,6 +20,39 @@ SEASON_LABELS = {
     "SON": "Autumn (Sep-Nov)",
 }
 
+HEATWAVE_SPECS = (
+    (
+        "heatwave_event_count",
+        "Heatwave events",
+        "Events per year",
+        "Number of qualifying heatwave events beginning each year.",
+    ),
+    (
+        "heatwave_total_days",
+        "Heatwave days",
+        "Days per year",
+        "Qualifying heatwave days in each calendar year.",
+    ),
+    (
+        "heatwave_average_duration",
+        "Average heatwave duration",
+        "Days",
+        "Average duration of qualifying events beginning each year.",
+    ),
+    (
+        "heatwave_longest_duration",
+        "Longest heatwave duration",
+        "Days",
+        "Longest qualifying event duration among events beginning each year.",
+    ),
+    (
+        "heatwave_intensity",
+        "Heatwave intensity",
+        "Mean temperature (°C)",
+        "Mean daily temperature on qualifying heatwave days.",
+    ),
+)
+
 
 plt.rcParams.update({
     "figure.facecolor": "#111827",
@@ -164,13 +197,16 @@ def generate_regional_maps(
             facecolor=fig.get_facecolor(),
         )
         plt.close(fig)
+        median_slope = float(slopes.median())
+        increasing_count = int((slopes > 0).sum())
         manifest.append({
             "key": f"map_{indicator}",
             "path": f"assets/maps/{filename}",
             "title": title,
             "description": (
-                f"Sen slope ({unit}) at {sample_count} actual ERA5 sample locations "
-                "inside the supplied Hungary boundary. No interpolation."
+                f"Colors show Sen slope ({unit}) at {sample_count} ERA5 sample "
+                f"locations. Median: {median_slope:+.2f}; positive at "
+                f"{increasing_count}/{sample_count} points. No interpolation."
             ),
         })
 
@@ -276,31 +312,28 @@ def generate_charts(
         "description": "Days per year with local daily maximum temperature at least 30 °C.",
     })
 
-    fig, axes = plt.subplots(2, 3, figsize=(12, 7))
-    heatwave_specs = [
-        ("heatwave_event_count", "Event count", "events"),
-        ("heatwave_total_days", "Total days", "days"),
-        ("heatwave_average_duration", "Average duration", "days"),
-        ("heatwave_longest_duration", "Longest duration", "days"),
-        ("heatwave_intensity", "Heatwave intensity", "°C"),
-    ]
-    for ax, (indicator, title, unit) in zip(axes.flat, heatwave_specs):
+    for indicator, title, ylabel, description in HEATWAVE_SPECS:
         subset = annual[annual["indicator"] == indicator]
-        ax.plot(subset["year"], subset["value"], color="#9f1239", linewidth=1.4)
-        ax.set_title(f"{title} ({unit})")
-        ax.grid()
-    axes.flat[-1].axis("off")
-    fig.suptitle("Heatwave indicators")
-    save_svg(fig, CHARTS_DIR / "heatwaves.svg")
-    manifest.append({
-        "key": "heatwaves",
-        "path": "assets/charts/heatwaves.svg",
-        "title": "Heatwave indicators",
-        "description": (
-            f"Five {scope_description} heatwave metrics using continuous "
-            "qualifying temperature runs."
-        ),
-    })
+        filename = f"{indicator}.svg"
+        line_chart(
+            subset,
+            "year",
+            "value",
+            title,
+            ylabel,
+            filename,
+            color="#9f1239",
+            series_label=series_label,
+        )
+        manifest.append({
+            "key": indicator,
+            "path": f"assets/charts/{filename}",
+            "title": title,
+            "description": (
+                f"{description} {scope_description.capitalize()} using the "
+                "existing qualifying heatwave definition."
+            ),
+        })
 
     precip = annual[annual["indicator"] == "annual_precipitation"]
     line_chart(precip, "year", "value", "Annual precipitation", "Precipitation (mm)",
@@ -338,26 +371,29 @@ def generate_charts(
             ),
         })
 
-    fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
-    for ax, season in zip(axes.flat, SEASON_LABELS):
+    for season, season_name in SEASON_LABELS.items():
         subset = seasonal_indicator_data(national, season, "precipitation")
+        filename = f"seasonal_precipitation_{season}.svg"
+        fig, ax = plt.subplots(figsize=(11, 5.5))
         ax.bar(subset["year"], subset["value"], color="#2563eb", width=0.8)
-        ax.set_title(f"{season} - {SEASON_LABELS[season]}")
-        ax.set_ylabel("mm")
+        ax.set(
+            title=f"{season_name} precipitation total",
+            xlabel="Year",
+            ylabel="Precipitation (mm)",
+        )
         ax.grid(axis="y")
-    fig.suptitle("Seasonal precipitation")
-    fig.supxlabel("Year")
-    save_svg(fig, CHARTS_DIR / "seasonal_precipitation.svg")
-    manifest.append({
-        "key": "seasonal_precipitation",
-        "path": "assets/charts/seasonal_precipitation.svg",
-        "title": "Seasonal precipitation",
-        "description": (
-            f"{scope_description.capitalize()} precipitation totals: "
-            "DJF winter (Dec-Feb), MAM spring "
-            "(Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
-        ),
-    })
+        save_svg(fig, CHARTS_DIR / filename)
+        manifest.append({
+            "key": f"seasonal_precipitation_{season}",
+            "path": f"assets/charts/{filename}",
+            "title": f"{season_name} precipitation",
+            "description": (
+                f"{season_name} precipitation total in mm; {scope_description}. "
+                "DJF is assigned to the year in which January and February occur."
+                if season == "DJF"
+                else f"{season_name} precipitation total in mm; {scope_description}."
+            ),
+        })
 
     rainy = annual[annual["indicator"] == "rainy_days"]
     line_chart(rainy, "year", "value", "Annual rainy days", "Days at >=1 mm",
@@ -388,6 +424,8 @@ def generate_charts(
 
     observations = pd.DataFrame(model["historical"]).sort_values("year")
     future = pd.DataFrame(model["future"])
+    horizon_year = int(future["year"].max())
+    last_observed_year = int(observations["year"].max())
     fig, ax = plt.subplots(figsize=(9, 4.5))
     ax.plot(
         observations["year"],
@@ -397,20 +435,30 @@ def generate_charts(
     )
     ax.plot(
         future["year"], future["value"], color="#a855f7", linestyle="--",
-        label="2035 extrapolation",
+        label=f"{horizon_year} extrapolation",
     )
-    ax.set(title="Temperature outlook to 2035", xlabel="Year", ylabel="Temperature (°C)")
+    ax.set(
+        title=f"Temperature outlook through {horizon_year}",
+        xlabel="Year",
+        ylabel="Temperature (°C)",
+    )
     ax.grid()
     ax.legend(frameon=False)
     save_svg(fig, CHARTS_DIR / "extrapolation.svg")
     manifest.append({
         "key": "extrapolation",
         "path": "assets/charts/extrapolation.svg",
-        "title": "Temperature outlook to 2035",
+        "title": f"Temperature outlook through {horizon_year}",
         "description": (
-            "Sampled-location estimate and dashed linear extrapolation; no uncertainty band."
+            f"Sampled-location estimate and dashed linear extrapolation through "
+            f"{horizon_year}; not validated beyond the last observation "
+            f"({last_observed_year}); no uncertainty band."
             if national_ready
-            else "Local observations and dashed linear extrapolation; no uncertainty band."
+            else (
+                f"Local observations and dashed linear extrapolation through "
+                f"{horizon_year}; not validated beyond the last observation "
+                f"({last_observed_year}); no uncertainty band."
+            )
         ),
     })
 

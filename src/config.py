@@ -23,6 +23,7 @@ STUDY_START = "1956-01-01"
 STUDY_END = "2025-12-31"
 STUDY_START_YEAR = 1956
 STUDY_END_YEAR = 2025
+MODEL_HORIZON_YEAR = 2050
 EXPECTED_DAYS = 25568
 
 SOURCE_URL = "https://open-meteo.com/en/docs/historical-weather-api"

@@ -112,7 +112,7 @@ Open `http://127.0.0.1:8000/`.
 - `data/processed/grid_indicators.csv`: per-location indicators;
 - `data/processed/trends.json`: national-sample trend tests;
 - `data/processed/grid_trends.csv`: the four regional Sen-slope metrics;
-- `data/processed/model.json`: holdout evaluation and 2035 projection;
+- `data/processed/model.json`: holdout evaluation and conditional 2050 extrapolation;
 - `docs/assets/charts/`: static SVG charts;
 - `docs/assets/maps/`: four PNG maps at actual sample coordinates, without interpolation;
 - `docs/assets/data/results.json`: static website data.
@@ -136,9 +136,12 @@ P-values use alpha=0.05, and no multiplicity correction is applied. Lag-1
 autocorrelation is reported diagnostically.
 
 The linear temperature model trains on 1956-2005, holds out 2006-2025, and
-refits on all available years before extrapolating to 2035. The holdout is
-compared with a constant training-period mean baseline. Extrapolation is
-conditional, not a physical climate forecast.
+refits on all available years before extrapolating through 2050. The holdout is
+compared with a constant training-period mean baseline. The 2050 endpoint is
+25 years beyond the last observation and is not validated by the holdout.
+Extrapolation is conditional, not a physical climate forecast; emissions,
+nonlinear change, and natural variability are not modelled, and no uncertainty
+band is shown.
 
 ## Current sampled analysis
 
@@ -151,8 +154,9 @@ The validated sample has 11 locations. Current sample-wide results include:
 - training-mean baseline MAE/RMSE: 1.3084/1.4372 °C.
 
 These are sparse-sample estimates, not official national findings or a
-continuous map of Hungary. The 2035 result is conditional linear extrapolation,
-not a physical climate forecast.
+continuous map of Hungary. The 2050 result is a conditional linear
+extrapolation, not a physical climate forecast, and is not validated at that
+horizon.
 
 ## Repository structure
 

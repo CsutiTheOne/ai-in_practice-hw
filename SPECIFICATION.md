@@ -12,7 +12,7 @@ BME homework #9: Climate change in Hungary: a data story. Submit by December 7, 
 6. Has seasonal precipitation changed?
 7. Have meteorological dry spells become longer or more severe (CDD proxy for drought; not a comprehensive drought measure)?
 8. Which sampled regions exhibit the largest ERA5-derived climate trends?
-9. What might national annual mean temperature be through 2035 if historical linear trends continue?
+9. What might national annual mean temperature be through 2050 if historical linear trends continue?
 
 Answer from computed results, including null or contrary findings. Do not imply causality or statistical significance without evidence.
 
@@ -48,7 +48,7 @@ CDD: annual longest consecutive run of days with precipitation <1 mm per cell, w
 - Check lag-1 serial dependence as a lightweight diagnostic; report limitations of unadjusted Mann–Kendall p-values if autocorrelation exists. Multiple tests are exploratory, not proof of causal change; document no multiplicity correction unless explicitly justified.
 - Visualize 5-year trailing moving averages of annual series (five complete consecutive years, no partial windows), alongside raw observations where useful. Trend tests operate on unsmoothed values.
 - Warming acceleration: compare national annual temperature Sen slopes for years <1980 and >=1980. Show fitted descriptive trend lines (Sen slope and median residual intercept). Compare rates, not claim statistically proven acceleration. Include actual periods and slopes.
-- Model: ordinary least squares linear regression of national annual mean temperature on year. Hold out 2006–2025 (last 20 complete years); train on 1956–2005 only. Calculate test MAE and RMSE in °C, compare against constant training-period mean baseline. Report both model and baseline metrics and date ranges. Refit on all available years, extrapolate annual mean through 2035. Show dashed extrapolation line only, no uncertainty bands. Clearly state extrapolation is not a physical climate forecast; future emissions, nonlinear change and natural variability are not modelled. No other extrapolation targets.
+- Model: ordinary least squares linear regression of national annual mean temperature on year. Hold out 2006–2025 (last 20 complete years); train on 1956–2005 only. Calculate test MAE and RMSE in °C, compare against constant training-period mean baseline. Report both model and baseline metrics and date ranges. Refit on all available years, extrapolate annual mean through 2050. Show dashed extrapolation line only, no uncertainty bands. Clearly state this is a conditional linear extrapolation, not a physical climate forecast, and that the 2050 endpoint is not validated by the 2006–2025 holdout. Future emissions, nonlinear change and natural variability are not modelled.
 
 ## 6. Website content
 Nine chapters in order; each has short accessible explanations of metric, actual finding, significance where applicable and relevance. Use calculated results, not placeholders or predetermined conclusions. Plain-language narrative with numerical results; technical details in final chapter.
@@ -62,7 +62,7 @@ Nine chapters in order; each has short accessible explanations of metric, actual
 | 5. Changing Rainfall | Annual precipitation bars + moving average; four-panel seasonal precipitation; rainy days line; precipitation anomaly summary |
 | 6. Longer Dry Spells? | Annual CDD line, explain drought proxy limitations |
 | 7. A Changing Landscape | Static sample-location maps for temperature, precipitation, heatwave days and CDD trends; Hungary outline, legends, units and sample resolution |
-| 8. Looking Ahead to 2035 | Observations and dashed extrapolation line, holdout metrics and baseline, caveat |
+| 8. Looking Ahead to 2050 | Observations and dashed extrapolation line, holdout metrics and baseline, long-horizon caveat |
 | 9. Behind the Numbers | Sources, ERA5 reanalysis, 1956–2025 period, sampling and approximate aggregation, indicators, tests, model, evaluation, limitations and attribution |
 
 ## 7. Visual and interaction requirements
@@ -131,8 +131,8 @@ Use unit tests (standard unittest or pytest, choose one and document) for thresh
 - [ ] AC02: Climate data loaded only from manually downloaded local files.
 - [ ] AC03: All selected indicators computed.
 - [ ] AC04: Mann–Kendall and Sen's slope implemented and explained.
-- [ ] AC05: Linear extrapolation through 2035 implemented, temporally evaluated, baseline compared.
-- [ ] AC06: Nine research questions addressed (CDD scope and 2035 horizon).
+- [ ] AC05: Linear extrapolation through 2050 implemented, temporally evaluated, baseline compared.
+- [ ] AC06: Nine research questions addressed (CDD scope and 2050 horizon).
 - [ ] AC07: All required charts and maps generated, showing actual sampled locations and not implying full-resolution spatial coverage.
 - [ ] AC08: Nine chapters present.
 - [ ] AC09: Scroll-driven transitions work.

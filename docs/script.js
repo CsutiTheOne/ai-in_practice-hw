@@ -27,7 +27,68 @@
     return "The test does not find strong enough evidence of a monotonic pattern; that is not proof that no change occurred.";
   };
 
+  const setStickyFigureVisibility = (image, visible) => {
+    if (!visible) {
+      image.dataset.stickyVisible = "false";
+      image.style.opacity = "0";
+      image.style.visibility = "hidden";
+      return;
+    }
+
+    image.style.visibility = "visible";
+    if (image.dataset.stickyVisible === "true") {
+      image.style.opacity = "1";
+      return;
+    }
+
+    image.dataset.stickyVisible = "true";
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      image.style.opacity = "1";
+      return;
+    }
+
+    image.style.opacity = "0";
+    const fadeIn = () => {
+      window.requestAnimationFrame(() => {
+        if (image.dataset.stickyVisible === "true") {
+          image.style.opacity = "1";
+        }
+      });
+    };
+
+    if (image.complete && image.naturalWidth > 0) {
+      fadeIn();
+    } else {
+      image.addEventListener("load", fadeIn, { once: true });
+    }
+  };
+
+  const conciseTrend = (indicator) => {
+    const trend = trendResults.find((row) => row.indicator === indicator);
+    if (!trend || typeof trend.slope_per_decade !== "number") {
+      return "Trend estimate unavailable.";
+    }
+
+    const unit = {
+      degrees_c: "°C",
+      days: "days",
+      events: "events",
+      mm: "mm",
+    }[trend.unit] || trend.unit;
+    const slope = `${trend.slope_per_decade >= 0 ? "+" : ""}${number(trend.slope_per_decade)} ${unit} per decade`;
+    const evidence = trend.significant
+      ? "The test finds evidence of a monotonic trend."
+      : "The test finds no clear evidence of a monotonic trend.";
+    return `Trend: ${trend.direction} (${slope}). ${evidence}`;
+  };
+
+  let figureManifest = [];
+  let trendResults = [];
+  let scheduleStickyUpdate = () => {};
+
   function fillData(data) {
+    figureManifest = data.figure_manifest;
+    trendResults = data.trend_summary.results;
     const temperature = findTrend(data, "annual_mean_temperature");
     const hot = findTrend(data, "hot_days");
     const rain = findTrend(data, "annual_precipitation");
@@ -52,15 +113,11 @@
         : "This is a local-only result, not a national estimate.");
     document.getElementById("hot-finding").textContent =
       `${formatTrend(hot)}. ${trendMeaning(hot)} ${sampleNote}`;
-    document.getElementById("rain-finding").textContent =
-      `${formatTrend(rain)}. ${trendMeaning(rain)} ${sampleNote}`;
     document.getElementById("cdd-finding").textContent =
       `${formatTrend(cdd)}. ${trendMeaning(cdd)} ${sampleNote} CDD is a dry-spell proxy, not a comprehensive drought measure.`;
-    document.getElementById("heatwave-definition").textContent =
-      "Events require at least three consecutive calendar days with daily mean temperature at or above 25 °C. " +
-      (nationalReady
-        ? `Metrics are calculated per location and spatially averaged across ${sampleCount} sample points; they are not simultaneous nationwide events.`
-        : "The local metric is not a nationwide event count.");
+    document.querySelectorAll("[data-trend-indicator]").forEach((element) => {
+      element.textContent = conciseTrend(element.dataset.trendIndicator);
+    });
 
     const acceleration = data.trend_summary.warming_acceleration;
     document.getElementById("acceleration-finding").textContent =
@@ -101,103 +158,132 @@
     document.getElementById("heat-sticky").alt = nationalReady
       ? "Annual hot-day count estimate from sampled ERA5 locations"
       : "Annual hot-day count at the local development location";
+    const projectionHorizon = data.model_evaluation.horizon[1];
     document.getElementById("extrapolation-chart").alt = nationalReady
-      ? "Sampled annual mean temperature and linear extrapolation through 2035"
-      : "Local annual mean temperature and linear extrapolation through 2035";
+      ? `Sampled annual mean temperature and conditional linear extrapolation through ${projectionHorizon}`
+      : `Local annual mean temperature and conditional linear extrapolation through ${projectionHorizon}`;
 
-    const mapKeys = [
-      "map_annual_mean_temperature",
-      "map_annual_precipitation",
-      "map_heatwave_total_days",
-      "map_consecutive_dry_days",
-    ];
-    const maps = data.figure_manifest.filter((figure) =>
-      mapKeys.includes(figure.key),
+    const mapSteps = document.querySelectorAll("#map-steps .step");
+    const mapKeys = [...mapSteps].map((step) => step.dataset.chart);
+    const maps = new Map(
+      data.figure_manifest
+        .filter((figure) => mapKeys.includes(figure.key))
+        .map((figure) => [figure.key, figure]),
     );
-    const mapGrid = document.getElementById("map-grid");
     const mapFallback = document.getElementById("map-unavailable");
+    const mapStepContainer = document.getElementById("map-steps");
+    const mapFigure = document.getElementById("map-figure");
     const mapMethod = document.getElementById("map-method");
-    if (nationalReady && mapKeys.every((key) => maps.some((map) => map.key === key))) {
-      maps.sort((left, right) => mapKeys.indexOf(left.key) - mapKeys.indexOf(right.key));
-      mapGrid.replaceChildren();
-      maps.forEach((map) => {
-        const figure = document.createElement("figure");
-        const image = document.createElement("img");
-        const caption = document.createElement("figcaption");
-        image.src = map.path;
-        image.alt = `${map.title}. ${map.description}`;
-        caption.textContent = map.description;
-        figure.append(image, caption);
-        mapGrid.append(figure);
+    if (nationalReady && mapKeys.every((key) => maps.has(key))) {
+      mapSteps.forEach((step) => {
+        const map = maps.get(step.dataset.chart);
+        step.querySelector(".map-finding").textContent = map.description;
       });
       mapFallback.hidden = true;
-      mapGrid.hidden = false;
+      mapStepContainer.hidden = false;
+      mapFigure.hidden = false;
       mapMethod.hidden = false;
     } else {
       mapFallback.hidden = false;
-      mapGrid.hidden = true;
+      mapStepContainer.hidden = true;
+      mapFigure.hidden = true;
       mapMethod.hidden = true;
       document.getElementById("map-warning").textContent = nationalReady
         ? "The national sample passed readiness checks, but all four map assets are not registered in the public results."
         : "The supplied boundary and sample have not yet passed validation. No map, interpolation, or filled national heatmap is shown.";
     }
 
+    scheduleStickyUpdate();
   }
 
   function setupStickyFigures() {
     const chapters = [...document.querySelectorAll(".sticky-chapter")];
     if (!chapters.length) return;
 
-    const chartDescriptions = {
-      temperature_annual: "Annual mean temperature with five-year moving mean",
-      temperature_anomaly: "Annual temperature anomalies relative to the 1961-1990 mean",
-      hot_days: "Annual hot-day counts",
-      heatwaves: "Five annual heatwave metrics",
-    };
     let updateScheduled = false;
 
     const updateActiveSteps = () => {
       updateScheduled = false;
       const centerY = window.innerHeight / 2;
+      const compactLayout = window.matchMedia("(max-width: 850px)").matches;
 
       chapters.forEach((chapter) => {
         const chapterRect = chapter.getBoundingClientRect();
-        if (chapterRect.top > centerY || chapterRect.bottom < centerY) return;
-
         const steps = [...chapter.querySelectorAll(".step")];
-        const centeredStep = steps.reduce((closest, step) => {
-          const rect = step.getBoundingClientRect();
-          const distance = Math.abs((rect.top + rect.bottom) / 2 - centerY);
-          if (!closest || distance < closest.distance) return { step, distance };
-          return closest;
-        }, null)?.step;
-        if (!centeredStep) return;
-
-        steps.forEach((step) => {
-          step.classList.toggle("is-active", step === centeredStep);
-        });
-
         const image = chapter.querySelector(".sticky-figure img");
-        const chart = centeredStep.dataset.chart;
-        if (image && chart) {
-          const source = `assets/charts/${chart}.svg`;
-          if (!image.getAttribute("src").endsWith(source)) {
-            image.src = source;
-            image.alt = chartDescriptions[chart] || "Climate chart";
+        if (chapterRect.top <= centerY && chapterRect.bottom >= centerY) {
+          const centeredStep = steps.reduce((closest, step) => {
+            const rect = step.getBoundingClientRect();
+            const distance = Math.abs((rect.top + rect.bottom) / 2 - centerY);
+            if (!closest || distance < closest.distance) return { step, distance };
+            return closest;
+          }, null)?.step;
+
+          if (centeredStep) {
+            steps.forEach((step) => {
+              step.classList.toggle("is-active", step === centeredStep);
+            });
+
+            const chart = centeredStep.dataset.chart;
+            const figure = figureManifest.find((entry) => entry.key === chart);
+            if (image && figure && image.dataset.figureKey !== chart) {
+              image.src = figure.path;
+              image.alt = `${figure.title}. ${figure.description}`;
+              image.dataset.figureKey = chart;
+            }
+          }
+        }
+
+        if (image) {
+          if (compactLayout) {
+            image.style.removeProperty("visibility");
+            image.style.removeProperty("opacity");
+            image.style.removeProperty("--sticky-image-offset-y");
+            delete image.dataset.stickyOffsetY;
+            image.dataset.stickyVisible = "true";
+          } else {
+            const heading = chapter.querySelector(".chapter-steps > header");
+            if (!heading) return;
+
+            const previousOffset = Number(image.dataset.stickyOffsetY || 0);
+            const imageRect = image.getBoundingClientRect();
+            const baseTop = imageRect.top - previousOffset;
+            const baseBottom = imageRect.bottom - previousOffset;
+            const headingBottom = heading.getBoundingClientRect().bottom;
+            const sectionTop = chapterRect.top;
+            const minimumTop = Math.max(headingBottom + 24, sectionTop + 24);
+            const neededOffset = Math.max(0, minimumTop - baseTop);
+            const availableOffset = Math.max(0, window.innerHeight - 24 - baseBottom);
+            const offset = Math.min(neededOffset, availableOffset);
+
+            setStickyFigureVisibility(
+              image,
+              neededOffset <= availableOffset + 0.5,
+            );
+            if (Math.abs(offset - previousOffset) > 0.5) {
+              image.style.setProperty("--sticky-image-offset-y", `${offset}px`);
+              image.dataset.stickyOffsetY = `${offset}`;
+            }
           }
         }
       });
     };
 
-    const scheduleUpdate = () => {
+    scheduleStickyUpdate = () => {
       if (updateScheduled) return;
       updateScheduled = true;
       window.requestAnimationFrame(updateActiveSteps);
     };
 
-    window.addEventListener("scroll", scheduleUpdate, { passive: true });
-    window.addEventListener("resize", scheduleUpdate);
-    scheduleUpdate();
+    chapters.forEach((chapter) => {
+      chapter.querySelector(".sticky-figure img")?.addEventListener(
+        "load",
+        scheduleStickyUpdate,
+      );
+    });
+    window.addEventListener("scroll", scheduleStickyUpdate, { passive: true });
+    window.addEventListener("resize", scheduleStickyUpdate);
+    scheduleStickyUpdate();
   }
 
   fetch("assets/data/results.json")

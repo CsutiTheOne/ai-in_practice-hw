@@ -45,10 +45,10 @@ body {
 .chapter-nav a:focus-visible,
 .chapter-nav a:hover { color: white; border-color: var(--orange); }
 
-main { max-width: 1180px; margin: 0 auto; }
+main { width: min(100%, 1680px); margin: 0 auto; }
 .chapter {
   min-height: 70vh;
-  padding: 5rem 2.5rem;
+  padding: 5rem clamp(2.5rem, 5vw, 5rem);
   border-bottom: 1px solid #1f2937;
 }
 .hero { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; }
@@ -79,8 +79,8 @@ h3 { margin-bottom: 0.35rem; }
 
 .sticky-chapter {
   display: grid;
-  grid-template-columns: minmax(260px, 0.75fr) minmax(480px, 1.25fr);
-  gap: 3rem;
+  grid-template-columns: minmax(280px, 0.75fr) minmax(0, 1.35fr);
+  gap: clamp(2rem, 4vw, 4rem);
   align-items: start;
   padding-bottom: 40vh;
 }
@@ -101,6 +101,8 @@ h3 { margin-bottom: 0.35rem; }
 }
 .step.is-active { border-left-color: var(--orange); }
 .step.is-active h3 { color: var(--orange); }
+.trend-finding { color: #fed7aa; font-weight: 600; }
+.map-finding { color: var(--muted); font-size: 0.95rem; }
 
 figure { margin: 1.5rem 0; }
 figure img,
@@ -112,7 +114,10 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
   position: absolute;
   top: 0;
   left: 0;
-  transform: translateY(-50%);
+  transform: translateY(calc(-50% + var(--sticky-image-offset-y, 0px)));
+  max-height: calc(100vh - 8rem);
+  object-fit: contain;
+  transition: opacity 240ms ease;
 }
 .map-block { max-width: 720px; border-left: 4px solid var(--ochre); }
 .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 1rem 0; }
@@ -123,7 +128,7 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 @media (max-width: 850px) {
   .sticky-chapter { grid-template-columns: 1fr; }
   .sticky-figure { position: relative; top: auto; height: auto; }
-  .sticky-figure img { position: relative; transform: none; }
+  .sticky-figure img { position: relative; transform: none; max-height: none; }
   .figure-grid, .headline-grid, .model-grid { grid-template-columns: 1fr; }
   .behind dl { grid-template-columns: 1fr; }
   .step { min-height: 20vh; }
@@ -132,4 +137,5 @@ figcaption { color: var(--muted); font-size: 0.9rem; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .sticky-figure img { transition: none; }
 }
