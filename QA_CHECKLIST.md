@@ -1,61 +1,71 @@
-# Stage 06 - Quality Assurance Checklist
+# National Sample QA Checklist
 
-## Acceptance review
+## Input and readiness validation
 
-| Item | Evidence | Status |
+| Check | Evidence | Result |
 |---|---|---|
-| AC01 70 complete years and distributed sample | One local CSV has 25,568 complete dates; national sample gate is false | Blocked |
-| AC02 local-only source | CSV discovered under `data/raw/`; pipeline makes no climate requests | Pass |
-| AC03 indicator coverage | 1956-2025 location and local-only tables generated | Partial |
-| AC04 trend tests | Mann-Kendall, Sen slopes, p-values, and lag-1 diagnostic implemented | Pass |
-| AC05 extrapolation | 1956-2005 train, 2006-2025 test, baseline, and 2035 endpoint generated | Partial |
-| AC06 nine questions | Article has nine chapters and CDD/model limitations | Partial |
-| AC07 charts and maps | 11 SVG charts generated; location maps blocked without boundary and sample | Blocked |
-| AC08 nine chapters | `docs/index.html` contains chapter 1 through chapter 9 | Pass |
-| AC09 scroll transitions | Intersection Observer implemented with static fallback | Pass |
-| AC10 sticky navigation | Sticky chapter navigation and chapter anchor links present | Pass |
-| AC11 JSON and article values | Article values are loaded from `results.json`; spot-check metrics agree | Pass |
-| AC12 no climate runtime requests | Frontend requests only static JSON; pipeline only reads local files | Pass |
-| AC13 public Git repository | Public repository URL returned HTTP 200 | Pass |
-| AC14 GitHub Pages | HTML URL returned HTTP 200; generated JSON/chart assets initially returned 404 and require the new asset commit | Partial |
-| AC15 README | README covers setup, data, methodology, limitations, structure, and delivery status | Pass |
-| AC16 ERA5 and limitations | JSON and article document ERA5 reanalysis and local-only limitations | Pass |
-| AC17 no fabricated findings | No synthetic climate observations or national claims; remaining data is unavailable | Pass |
+| Climate CSV count | 11 local files discovered | Pass |
+| Study-period coverage | Every location has exactly 25,568 unique dates, 1956-01-01 to 2025-12-31 | Pass |
+| Required variables and units | Mean/max temperature in °C; precipitation in mm | Pass |
+| Missing values and duplicate dates | Zero missing values and duplicate dates in each location | Pass |
+| Time metadata | GMT, UTC offset 0 in all CSV metadata | Pass |
+| Acquisition settings | User confirmed ERA5, nearest cell, elevation nan, CSV, fixed variables and period; model/options are not embedded in CSV | Confirmed, not independently encoded |
+| Boundary identity and CRS | `hungary.geojson`, Hungary/HUN properties, WGS84/CRS84 | Pass |
+| Boundary geometry | Valid non-empty Polygon, bounds within WGS84 ranges | Pass |
+| Coordinate uniqueness | 11 unique returned grid coordinates and location IDs; no duplicate files excluded | Pass |
+| In-country lattice | All 11 actual coordinates lie inside the boundary and match every in-country point on the anchored 1° lattice | Pass |
+| National sample readiness | `data/processed/readiness.json`: `national_stage_ready=true`; no missing or invalid target points | Pass |
+
+## Analysis and publication checks
+
+| Check | Evidence | Result |
+|---|---|---|
+| Existing indicator methodology | Full pipeline completed with normalized cosine-latitude weights | Pass |
+| Regional trends | Existing `regional_slopes()` outputs four metrics at each actual location | Pass |
+| Chapter 7 maps | Four PNG maps; marker-only sample display, Hungary outline, legends, units and no interpolation | Pass |
+| Figure manifest | 11 charts and 4 map figures registered in `results.json`; every path exists | Pass |
+| Public JSON | Strict JSON output generated and parsed successfully | Pass |
+| Git tracking rules | `data/raw/` and `data/processed/` remain ignored; `docs/assets/` is not ignored | Pass |
+| Browser view | Chapter 7 shows four map figures; every PNG loaded successfully at 1364-1388 px width | Pass |
+| Boundary redistribution permission | Source and license are absent from the GeoJSON; user reports unknown | Blocked for public release |
+| GitHub Pages | Current local changes and generated maps have not been pushed or verified remotely | Pending |
+| Published HungaroMet comparison | No exact comparable, cited series has been supplied or assessed | Not completed |
+
+## Verified sample locations
+
+The 11 returned points are:
+
+`46.5°N/17°E`, `46.5°N/18°E`, `46.5°N/19°E`, `46.5°N/20°E`,
+`46.5°N/21°E`, `47.5°N/17°E`, `47.5°N/18°E`, `47.5°N/19°E`,
+`47.5°N/20°E`, `47.5°N/21°E`, `48.5°N/21°E`.
+
+The fixed sparse sample is an estimate, not official national observations or
+an exact area-weighted average. Grid slopes describe sampled locations only.
 
 ## Commands run
 
-- `python3 -m compileall -q src run_pipeline.py tests`
-- `python3 -m unittest discover -s tests -v`
-- `python3 run_pipeline.py`
-- `python3 -m json.tool docs/assets/data/results.json >/dev/null`
+- `.venv/bin/python -m pip install -r requirements.txt`
+- `.venv/bin/python -m unittest discover -s tests -v`
+- `.venv/bin/python run_pipeline.py`
+- `.venv/bin/python -m py_compile src/*.py tests/*.py run_pipeline.py`
 - `node --check docs/script.js`
-- `python3 -m http.server 8000 --directory docs`
-- `curl -fsSI http://127.0.0.1:8000/`
-- `curl -fsS http://127.0.0.1:8000/assets/data/results.json`
+- `git diff --check -- src tests run_pipeline.py requirements.txt`
+- `.venv/bin/python -m json.tool docs/assets/data/results.json`
+- Manifest check: 15/15 referenced website assets exist
+- Browser inspection: Chapter 7 displays four loaded map images and hides the fallback warning
 
-## Spot-check outcomes
+The latest complete test run passed 19 tests. The latest full pipeline run
+reported 11 distinct in-country lattice locations and national readiness true.
+The browser check confirmed the fallback warning is hidden, four maps render,
+and the sample-only/no-interpolation explanation is visible.
 
-- Unit tests passed: 13, including cross-year heatwave day splitting.
-- The local CSV contains 25,568 rows from 1956-01-01 through 2025-12-31.
-- Requested and returned coordinates are both 47.5 N, 19.0 E.
-- The local output has zero missing values and zero duplicate dates.
-- National readiness is false: no Hungary boundary and one distinct location.
-- The 2035 endpoint and model metrics are present in `model.json` and `results.json`.
-- All 11 manifest paths exist.
+## Outstanding release conditions
 
-## Published HungaroMet comparison
-
-No exact published HungaroMet comparison was made because no cited observation series,
-period, station definition, and licensed local source were supplied. The README contains
-older predetermined claims, but they were not verified against this project's actual
-ERA5 output and must not be used as QA evidence.
-
-## Defects and blockers
-
-- Critical national acceptance items remain blocked by missing distributed data and
-  a local Hungary boundary.
-- Browser automation was not available; static HTTP response and asset/JSON checks
-  were used instead.
-- Public HTML deployment was reachable, but generated `docs/assets/` files were
-  excluded from Git and initially returned 404 until included and pushed.
-- Student external submission and assignment actions remain outside the repository.
+- Identify and document the Hungary boundary source and license before
+  redistributing the generated boundary maps.
+- Commit and push only code and cleared public website assets; never commit raw
+  or intermediate data.
+- Verify the updated GitHub Pages URL and all chart/map/JSON asset URLs after
+  pushing.
+- Do not claim a HungaroMet validation comparison until its source, period and
+  definitions have been checked.

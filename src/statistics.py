@@ -241,8 +241,8 @@ def compute_statistics(
         "warming_acceleration": warming_acceleration(national),
         "limitations": [
             "ERA5 is reanalysis, not direct station observations.",
-            "The local-only series is not a national estimate.",
-            "Grid slopes describe only supplied sample locations.",
+            "National trends estimate conditions across the sparse supplied sample; they are not official national observations.",
+            "Regional slopes describe only supplied sample locations; no trends are inferred between them.",
         ],
     }
     TRENDS_OUTPUT.write_text(

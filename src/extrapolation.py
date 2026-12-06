@@ -104,7 +104,11 @@ def extrapolate_temperature(
         "extrapolation_warning": "Conditional extrapolation, not a physical climate forecast. Emissions, nonlinear change, and natural variability are not modeled.",
         "limitations": [
             "ERA5 reanalysis series",
-            "Sparse sample or local-only development series",
+            (
+                "Sparse sampled-location national estimate, not an official national observation"
+                if national_ready
+                else "Local-only development series"
+            ),
             "No uncertainty bands",
         ],
     }

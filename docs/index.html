@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="A local-only ERA5 climate data story for Budapest-area 1956-2025 development data.">
+  <meta name="description" content="A sampled-location ERA5 climate data story for Hungary, 1956-2025.">
   <title>Hungary's Changing Climate</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -19,7 +19,7 @@
       <section id="chapter-1" class="chapter hero">
         <p class="eyebrow">Climate data story · 1956-2025</p>
         <h1>Hungary's Changing Climate</h1>
-        <p class="standfirst">A local-only ERA5 development story from the available Budapest-area series. These figures are not national findings.</p>
+        <p id="story-scope" class="standfirst">Loading the validated ERA5 sample description...</p>
         <div id="headline-error" class="status" role="status">Loading computed values...</div>
         <div class="headline-grid">
           <div><span id="headline-temperature">--</span><strong>Mean temperature trend</strong></div>
@@ -30,14 +30,14 @@
 
       <section id="chapter-2" class="chapter sticky-chapter">
         <div class="chapter-steps">
-          <header><p class="eyebrow">Chapter 2</p><h2>A Warming Local Series</h2></header>
+          <header><p class="eyebrow">Chapter 2</p><h2 id="temperature-chapter-title">A Warming Sample</h2></header>
           <div class="step" data-chart="temperature_annual">
             <h3>Temperatures rose overall</h3>
             <p id="temperature-finding">Loading trend finding...</p>
           </div>
           <div class="step" data-chart="temperature_anomaly">
             <h3>Above the 1961-1990 baseline</h3>
-            <p>Blue bars are below the local reference mean; red bars are above it. This is an anomaly, not absolute temperature.</p>
+            <p>Blue bars are below the sampled 1961-1990 reference mean; red bars are above it. This is an anomaly, not absolute temperature.</p>
           </div>
           <div class="step" data-chart="temperature_annual">
             <h3>Before and after 1980</h3>
@@ -46,7 +46,7 @@
         </div>
         <div class="sticky-figure">
           <img id="temperature-sticky" src="assets/charts/temperature_annual.svg"
-               alt="Annual mean temperature line and five-year moving mean">
+               alt="Annual mean temperature estimate with five-year moving mean">
         </div>
       </section>
 
@@ -67,7 +67,7 @@
           </div>
           <div class="step" data-chart="heatwaves">
             <h3>Heatwaves</h3>
-            <p>Events require at least three consecutive calendar days with daily mean temperature at or above 25 °C.</p>
+            <p id="heatwave-definition">Events require at least three consecutive calendar days with daily mean temperature at or above 25 °C.</p>
           </div>
         </div>
         <div class="sticky-figure">
@@ -80,7 +80,7 @@
         <header><p class="eyebrow">Chapter 5</p><h2>Changing Rainfall</h2></header>
         <div class="figure-grid">
           <figure><img src="assets/charts/precipitation_annual.svg" alt="Annual precipitation totals"><figcaption>Annual precipitation</figcaption></figure>
-          <figure><img src="assets/charts/precipitation_anomaly.svg" alt="Annual precipitation anomalies"><figcaption>Relative to the 1961-1990 local mean</figcaption></figure>
+          <figure>          <img src="assets/charts/precipitation_anomaly.svg" alt="Annual precipitation anomalies"><figcaption>Relative to the 1961-1990 sampled mean</figcaption></figure>
           <figure><img src="assets/charts/seasonal_precipitation.svg" alt="Four panels of seasonal precipitation"><figcaption>DJF is winter (Dec-Feb), MAM spring (Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov).</figcaption></figure>
           <figure><img src="assets/charts/rainy_days.svg" alt="Annual rainy days"><figcaption>Days with at least 1 mm</figcaption></figure>
         </div>
@@ -91,24 +91,25 @@
         <header><p class="eyebrow">Chapter 6</p><h2>Longer Dry Spells?</h2></header>
         <figure>
           <img src="assets/charts/cdd.svg" alt="Annual longest consecutive dry-spell proxy">
-          <figcaption>CDD measures the longest local run below 1 mm precipitation. It is a dry-spell proxy, not soil moisture or comprehensive drought.</figcaption>
+          <figcaption>CDD is the longest annual run below 1 mm precipitation at each location, then spatially averaged. It is a dry-spell proxy, not soil moisture or comprehensive drought.</figcaption>
         </figure>
         <p id="cdd-finding">Loading CDD trend...</p>
       </section>
 
       <section id="chapter-7" class="chapter">
         <header><p class="eyebrow">Chapter 7</p><h2>A Changing Landscape</h2></header>
-        <div class="map-block">
-          <strong>Maps unavailable for final publication</strong>
-          <p>A local Hungary boundary and geographically distributed ERA5 locations have not been supplied. No map, interpolation, or filled national heatmap has been fabricated.</p>
+        <div id="map-unavailable" class="map-block">
+          <strong>Maps unavailable until national readiness is confirmed</strong>
+          <p id="map-warning">The supplied boundary and sample have not yet passed validation. No map, interpolation, or filled national heatmap is shown.</p>
         </div>
-        <p>This chapter will show four coloured marker maps only after Stage 01's national sample is complete.</p>
+        <div id="map-grid" class="figure-grid" hidden></div>
+        <p id="map-method" hidden>Sen slopes are shown only at the actual ERA5 sample coordinates. The sparse sample does not imply continuous national coverage.</p>
       </section>
 
       <section id="chapter-8" class="chapter">
         <header><p class="eyebrow">Chapter 8</p><h2>Looking Ahead to 2035</h2></header>
         <figure>
-          <img src="assets/charts/extrapolation.svg" alt="Local observations and linear extrapolation through 2035">
+          <img id="extrapolation-chart" src="assets/charts/extrapolation.svg" alt="Sampled annual mean temperature and linear extrapolation through 2035">
           <figcaption>Dashed extrapolation, no uncertainty band.</figcaption>
         </figure>
         <div id="model-findings" class="model-grid"></div>
@@ -119,8 +120,9 @@
         <header><p class="eyebrow">Chapter 9</p><h2>Behind the Numbers</h2></header>
         <dl>
           <dt>Source</dt><dd>Open-Meteo Historical Weather API, ERA5 reanalysis for 1956-2025.</dd>
-          <dt>Coverage</dt><dd>Only 47.5° N, 19.0° E is currently available. It is not an official national sample.</dd>
-          <dt>Aggregation</dt><dd>No final national average is used; normalized cosine-latitude weighting is a development approximation.</dd>
+          <dt>Coverage</dt><dd id="coverage-description">Loading validated sample coverage...</dd>
+          <dt>Aggregation</dt><dd id="aggregation-description">Loading sample aggregation method...</dd>
+          <dt>Boundary</dt><dd id="boundary-attribution">Loading boundary source and license...</dd>
           <dt>Tests</dt><dd>Two-sided Mann-Kendall tests and Sen slopes use unsmoothed annual values. Results are exploratory and not adjusted for multiple testing.</dd>
           <dt>Model</dt><dd>OLS temperature trend trained on 1956-2005, tested on 2006-2025, and refitted for a 2035 endpoint.</dd>
           <dt>Attribution</dt><dd>ERA5/Copernicus and Open-Meteo as applicable. Reanalysis combines observations and a physical model.</dd>

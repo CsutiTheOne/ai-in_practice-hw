@@ -45,6 +45,24 @@ class StageOneTests(unittest.TestCase):
         self.assertEqual(location["duplicate_dates"], 1)
         self.assertFalse(location["complete"])
 
+    def test_fixed_date_validation_requires_all_variables(self) -> None:
+        frame = pd.DataFrame(
+            {
+                "location_id": ["test", "test"],
+                "time": pd.to_datetime(["1956-01-01", "1956-01-02"]),
+                "tmean_c": [1.0, pd.NA],
+                "tmax_c": [2.0, 3.0],
+                "precip_mm": [0.0, 1.0],
+            }
+        )
+
+        report = validate_fixed_dates(frame)
+
+        self.assertFalse(report["locations"]["test"]["complete"])
+        self.assertEqual(
+            report["locations"]["test"]["missing_values"]["tmean_c"], 1
+        )
+
     def test_duplicate_returned_coordinates_are_excluded(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             first = Path(directory) / "first.csv"

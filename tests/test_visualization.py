@@ -1,8 +1,15 @@
 import unittest
+import tempfile
+from pathlib import Path
 
 import pandas as pd
+from shapely.geometry import Polygon
 
-from src.visualization import SEASON_LABELS, seasonal_indicator_data
+from src.visualization import (
+    SEASON_LABELS,
+    generate_regional_maps,
+    seasonal_indicator_data,
+)
 
 
 class VisualizationTests(unittest.TestCase):
@@ -34,6 +41,47 @@ class VisualizationTests(unittest.TestCase):
                 )
                 self.assertEqual(temperatures["value"].tolist(), [12.5])
                 self.assertEqual(precipitation["value"].tolist(), [42.0])
+
+    def test_regional_maps_create_four_sample_location_pngs(self) -> None:
+        indicators = (
+            "annual_mean_temperature",
+            "annual_precipitation",
+            "heatwave_total_days",
+            "consecutive_dry_days",
+        )
+        rows = [
+            {
+                "location_id": f"site-{index}",
+                "latitude": latitude,
+                "longitude": longitude,
+                "indicator": indicator,
+                "slope_per_decade": value + index,
+            }
+            for index, (latitude, longitude) in enumerate(
+                ((46.5, 17.0), (46.5, 18.0), (47.5, 19.0))
+            )
+            for value, indicator in enumerate(indicators)
+        ]
+        boundary = Polygon([
+            (16.0, 46.0),
+            (20.0, 46.0),
+            (20.0, 48.0),
+            (16.0, 48.0),
+            (16.0, 46.0),
+        ])
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_dir = Path(directory)
+            manifest = generate_regional_maps(
+                boundary, pd.DataFrame(rows), output_dir=output_dir
+            )
+
+            self.assertEqual(len(manifest), 4)
+            for entry in manifest:
+                image_path = output_dir / Path(entry["path"]).name
+                self.assertTrue(image_path.is_file())
+                self.assertTrue(image_path.read_bytes().startswith(b"\x89PNG"))
+                self.assertIn("No interpolation", entry["description"])
 
 
 if __name__ == "__main__":

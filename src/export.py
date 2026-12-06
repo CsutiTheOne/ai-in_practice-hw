@@ -28,6 +28,7 @@ def export_results(
     readiness = json.loads(READINESS_OUTPUT.read_text(encoding="utf-8"))
     trends = json.loads(TRENDS_OUTPUT.read_text(encoding="utf-8"))
     model = json.loads(MODEL_OUTPUT.read_text(encoding="utf-8"))
+    national_ready = bool(readiness["national_stage_ready"])
 
     annual = national[national["season"] == "annual"]
     headline = {}
@@ -50,8 +51,8 @@ def export_results(
 
     results = {
         "metadata": {
-            "scope": "local_only",
-            "national_stage_ready": readiness["national_stage_ready"],
+            "scope": "sample_estimate" if national_ready else "local_only",
+            "national_stage_ready": national_ready,
             "source": "Open-Meteo Historical Weather API",
             "model": "ERA5 reanalysis",
             "period": "1956-2025",
@@ -59,15 +60,36 @@ def export_results(
             "coordinates": [
                 {
                     "location_id": location_id,
-                    "latitude": float(group["latitude"].iloc[0]),
-                    "longitude": float(group["longitude"].iloc[0]),
+                    "returned_latitude": float(group["latitude"].iloc[0]),
+                    "returned_longitude": float(group["longitude"].iloc[0]),
                 }
                 for location_id, group in grid.groupby("location_id")
             ],
             "weighting": "normalized cosine of latitude",
+            "target_lattice": readiness["target_lattice"],
+            "boundary": readiness["boundary_validation"],
+            "boundary_source": readiness["boundary_validation"]["source"],
+            "boundary_license": readiness["boundary_validation"]["license"],
+            "boundary_redistribution_verified": bool(
+                readiness["boundary_validation"]["redistribution_verified"]
+            ),
+            "acquisition_settings": {
+                "model": "era5",
+                "timezone": "GMT",
+                "cell_selection": "nearest",
+                "elevation": "nan",
+                "format": "csv",
+                "study_period": "1956-01-01 to 2025-12-31",
+                "settings_embedded_in_csv": False,
+                "user_confirmed": True,
+            },
             "limitations": [
-                "Single-location development output; not a national climate estimate.",
-                "National readiness remains blocked until a local Hungary boundary and distributed locations are supplied.",
+                (
+                    "Sparse-sample national estimate; not an official observation series or exact area-weighted average."
+                    if national_ready
+                    else "One-location development output; not a national climate estimate."
+                ),
+                "Cosine-latitude weighting is an approximation; sample coverage between grid points is not inferred.",
                 "ERA5 is reanalysis, not direct station observations.",
             ],
         },

@@ -2,7 +2,7 @@ import logging
 import pandas as pd
 import json
 
-from src.config import DATA_PROCESSED_DIR
+from src.config import DATA_PROCESSED_DIR, GRID_TRENDS_OUTPUT
 from src.load_data import (
     discover_csv_files,
     discover_hungary_boundary,
@@ -15,6 +15,7 @@ from src.config import TRENDS_OUTPUT
 from src.statistics import compute_statistics
 from src.extrapolation import extrapolate_temperature
 from src.visualization import generate_charts
+from src.geography import load_hungary_boundary
 from src.export import export_results
 
 
@@ -42,18 +43,39 @@ def main() -> int:
     compute_statistics(national, grid, readiness["national_stage_ready"])
     model = extrapolate_temperature(national, readiness["national_stage_ready"])
     trends = json.loads(TRENDS_OUTPUT.read_text(encoding="utf-8"))
-    manifest = generate_charts(national, grid, model, trends)
+    boundary = (
+        load_hungary_boundary(boundary_paths[0])
+        if readiness["national_stage_ready"]
+        else None
+    )
+    regional_trends = (
+        pd.read_csv(GRID_TRENDS_OUTPUT)
+        if readiness["national_stage_ready"]
+        else None
+    )
+    manifest = generate_charts(
+        national,
+        grid,
+        model,
+        trends,
+        boundary=boundary,
+        regional_trends=regional_trends,
+    )
     export_results(national, grid, manifest)
     logging.info(
-        "Stage 01 processed %d distinct location(s); Stage 02 indicators local-only=%s",
+        "Processed %d distinct location(s); national readiness=%s",
         readiness["available_distinct_locations"],
-        not readiness["national_stage_ready"],
+        readiness["national_stage_ready"],
     )
-    if not readiness["national_stage_ready"]:
+    if readiness["national_stage_ready"]:
+        logging.info(
+            "National sampled analysis ready: %d in-country lattice locations",
+            readiness["available_distinct_locations"],
+        )
+    else:
         logging.warning(
-            "National analysis remains blocked: additional locations=%s, boundary=%s",
-            readiness["missing_inputs"]["additional_locations"],
-            readiness["missing_inputs"]["hungary_boundary"],
+            "National analysis remains blocked: %s",
+            readiness["missing_inputs"],
         )
     return 0
 

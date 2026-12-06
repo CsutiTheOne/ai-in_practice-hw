@@ -254,10 +254,13 @@ def aggregate_national_long(
     return pd.DataFrame(rows)
 
 
-def add_anomalies(national: pd.DataFrame) -> pd.DataFrame:
+def add_anomalies(
+    national: pd.DataFrame, national_ready: bool = False
+) -> pd.DataFrame:
     """Add annual anomalies for national temperature and precipitation."""
     result = national.copy()
-    result["scope"] = "local_only"
+    scope = "sample_estimate" if national_ready else "local_only"
+    result["scope"] = scope
     baseline_means: dict[str, float] = {}
     for indicator in ("annual_mean_temperature", "annual_precipitation"):
         subset = result[
@@ -293,7 +296,7 @@ def add_anomalies(national: pd.DataFrame) -> pd.DataFrame:
                             "indicator": name,
                             "value": anomaly,
                             "unit": unit,
-                            "scope": "local_only",
+                            "scope": scope,
                         }]
                     ),
                 ],
@@ -309,7 +312,9 @@ def compute_and_persist_indicators(
 ) -> tuple[pd.DataFrame, pd.DataFrame, dict[str, object]]:
     grid = build_location_indicators(frame)
     national = aggregate_national_long(grid, weights)
-    national = add_anomalies(national)
+    national = add_anomalies(
+        national, national_ready=bool(readiness["national_stage_ready"])
+    )
 
     NATIONAL_INDICATORS_OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     national.to_csv(NATIONAL_INDICATORS_OUTPUT, index=False)
@@ -325,9 +330,9 @@ def compute_and_persist_indicators(
         "missing_data_policy": "Missing values and dates are not interpolated or inferred.",
         "heatwave_year_convention": "Event count and full-duration metrics are assigned to onset year; event dates after year end are split for annual day totals.",
         "limitations": [
-            "A one-location result is development-only.",
-            "National tables are not official national observations.",
-            "National readiness remains blocked until the distributed boundary-based sample is complete.",
+            "Results are estimates from the supplied sparse sample, not official national observations.",
+            "Cosine-latitude weights approximate area weighting and do not provide exact national coverage.",
+            "Nonlinear indicators are calculated per location before spatial aggregation.",
         ],
     }
     INDICATOR_COVERAGE_OUTPUT.write_text(

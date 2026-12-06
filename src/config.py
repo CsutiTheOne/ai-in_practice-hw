@@ -32,6 +32,9 @@ CELL_SELECTION = "nearest"
 ELEVATION = "nan"
 FORMAT = "csv"
 PROVISIONAL_TARGET_ANCHOR = (47.5, 19.0)
+SAMPLE_GRID_SPACING_DEGREES = 1.0
+MIN_TARGET_LOCATIONS = 11
+MAX_TARGET_LOCATIONS = 15
 VARIABLE_MAP = {
     "temperature_2m_mean": "tmean_c",
     "temperature_2m_max": "tmax_c",

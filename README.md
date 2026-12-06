@@ -11,23 +11,17 @@ BME AI in Practice homework 9: a static climate data story for the
 
 ## Project status
 
-The repository contains a working **one-location, local-only development
-implementation**. The only supplied climate CSV covers 47.5° N, 19.0° E.
-It is not a national Hungary dataset.
+The full pipeline now validates and processes **11 distinct ERA5 grid
+locations** on the in-country, approximately 1° lattice for 1956-2025.
+`data/processed/readiness.json` reports national sample readiness. Results are
+estimates from this sparse sample, not official national observations or an
+exact area-weighted average.
 
-National readiness is blocked until:
-
-- additional geographically distributed ERA5 locations are supplied;
-- a local Hungary boundary is supplied; and
-- all locations pass the fixed-period and data-quality checks.
-
-Do not present the available Budapest-area results as official national
-findings or as an exact area-weighted average.
-
-**Publication status:** pushed to GitHub and the GitHub Pages URL was verified
-with HTTP 200. The static HTML loads, but the generated chart/JSON assets must
-also be committed and pushed; they were initially excluded by `.gitignore`.
-National climate readiness remains blocked by missing input data.
+The boundary file identifies Hungary and validates as a WGS84 polygon, but its
+source and license are not embedded and remain unknown. Do not publish the
+generated boundary maps until redistribution permission and attribution are
+confirmed. These changes and generated assets are local and have not been
+pushed.
 
 ## Assignment
 
@@ -35,34 +29,25 @@ The assignment is to write a scrollytelling page covering at least 70 years of
 temperature, precipitation, heatwave days and drought indices, with trend tests
 and a simple downscaling or extrapolation model.
 
-## Data
+## Data and validation
 
-The available source file is:
+The manually supplied inputs are 11 Open-Meteo Historical Weather API CSVs
+and `data/raw/hungary.geojson`. All CSVs contain the required daily variables
+with °C and mm units, GMT/UTC offset 0, exactly 25,568 unique dates from
+1956-01-01 through 2025-12-31, and zero missing values. The user confirmed
+that all downloads used the required ERA5 settings; the CSV headers do not
+themselves record the selected model or all request options.
 
-```text
-data/raw/open-meteo-47.50N19.00E182m.csv
-```
+The returned coordinates and elevation metadata are listed in
+[`data/README.md`](data/README.md). Every location is unique, inside the
+validated WGS84 boundary, and matches an in-country point on the anchored 1°
+lattice. All 11 expected lattice points are present.
 
-Source and settings:
-
-- source: Open-Meteo Historical Weather API;
-- reanalysis model: ERA5;
-- period: 1956-01-01 through 2025-12-31;
-- requested coordinates: 47.5° N, 19.0° E;
-- returned coordinates: 47.5° N, 19.0° E;
-- elevation metadata: 182 m;
-- timezone: GMT;
-- UTC offset: 0 seconds;
-- `models=era5`;
-- `cell_selection=nearest`;
-- `elevation=nan`;
-- `format=csv`;
-- variables: `temperature_2m_mean`, `temperature_2m_max`,
-  `precipitation_sum`.
-
-The file contains 25,568 complete dates, zero missing values and no duplicate
-dates. ERA5 is reanalysis data, not direct weather-station observation data.
-Open-Meteo and ERA5/Copernicus attribution must be retained.
+The GeoJSON properties identify Hungary (`HUN`); its source and license were
+not included in the file and remain unknown. Verify them before redistributing
+the boundary or publishing derived map images. ERA5 is reanalysis data, not
+direct weather-station observation data. Retain Open-Meteo and
+ERA5/Copernicus attribution.
 
 ## Manual data acquisition
 
@@ -86,9 +71,8 @@ Standard Open-Meteo CSVs must contain the metadata and `time` header described
 in `data/README.md`. Unambiguous multi-location CSVs may contain explicit
 `location_id`, `latitude`, and `longitude` columns.
 
-Place a local Hungary boundary under `data/raw/` if available. Accepted local
-boundary extensions are `.geojson`, `.json`, `.gpkg`, and `.shp`. The pipeline
-does not download a boundary.
+The validated input is `data/raw/hungary.geojson`. The pipeline reads local
+inputs only; it does not download climate data or a boundary.
 
 ## Environment
 
@@ -103,16 +87,11 @@ Dependencies are pinned in `requirements.txt`.
 
 ## Run locally
 
-Run the complete pipeline:
+Run the complete pipeline and tests with the project environment:
 
 ```bash
-python3 run_pipeline.py
-```
-
-Run tests:
-
-```bash
-python3 -m unittest discover -s tests -v
+.venv/bin/python run_pipeline.py
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
 Preview the static website:
@@ -125,16 +104,17 @@ Open `http://127.0.0.1:8000/`.
 
 ## Generated outputs
 
-- `data/processed/daily.csv`: normalized cleaned local daily data;
-- `data/processed/location_inventory.json`: requested and returned coordinates;
-- `data/processed/sample_weights.csv`: normalized cosine-latitude weight;
+- `data/processed/daily.csv`: normalized cleaned sampled daily data;
+- `data/processed/location_inventory.json`: returned coordinates and provenance;
+- `data/processed/sample_weights.csv`: normalized cosine-latitude weights;
 - `data/processed/readiness.json`: national readiness and missing inputs;
-- `data/processed/national.csv`: local-only indicator table;
-- `data/processed/grid_indicators.csv`: location-level indicators;
-- `data/processed/trends.json`: local-only trend tests;
-- `data/processed/grid_trends.csv`: four map-metric slopes;
+- `data/processed/national.csv`: weighted sampled indicator estimates;
+- `data/processed/grid_indicators.csv`: per-location indicators;
+- `data/processed/trends.json`: national-sample trend tests;
+- `data/processed/grid_trends.csv`: the four regional Sen-slope metrics;
 - `data/processed/model.json`: holdout evaluation and 2035 projection;
 - `docs/assets/charts/`: static SVG charts;
+- `docs/assets/maps/`: four PNG maps at actual sample coordinates, without interpolation;
 - `docs/assets/data/results.json`: static website data.
 
 Raw and processed climate data are excluded by `.gitignore`.
@@ -160,17 +140,19 @@ refits on all available years before extrapolating to 2035. The holdout is
 compared with a constant training-period mean baseline. Extrapolation is
 conditional, not a physical climate forecast.
 
-## Actual local-only model evaluation
+## Current sampled analysis
 
-The available 47.5° N, 19.0° E series produced:
+The validated sample has 11 locations. Current sample-wide results include:
 
-- OLS holdout MAE: 1.1442 °C;
-- OLS holdout RMSE: 1.2653 °C;
-- training-mean baseline MAE: 1.3924 °C;
-- training-mean baseline RMSE: 1.5165 °C;
-- 2035 fitted extrapolation endpoint: 11.8531 °C.
+- annual mean temperature Sen slope: +0.2712 °C per decade;
+- hot-day count Sen slope: +3.4646 days per decade;
+- annual precipitation Sen slope: +1.1153 mm per decade;
+- OLS holdout MAE/RMSE: 1.0685/1.1963 °C;
+- training-mean baseline MAE/RMSE: 1.3084/1.4372 °C.
 
-These values describe one location and are not national Hungary findings.
+These are sparse-sample estimates, not official national findings or a
+continuous map of Hungary. The 2035 result is conditional linear extrapolation,
+not a physical climate forecast.
 
 ## Repository structure
 
@@ -192,14 +174,14 @@ SPECIFICATION.md     authoritative specification
 The static website can be previewed locally with the command above. Current
 automated checks are:
 
-- 13 Python unit tests;
+- 19 Python unit tests;
 - full pipeline execution;
+- WGS84 boundary, complete lattice, and per-location daily coverage validation;
+- all 15 manifest assets generated and present;
 - JavaScript syntax check;
 - JSON validity check;
 - local static HTTP 200 response;
-- all generated chart manifest paths present.
-
-Browser automation and visual desktop verification were not available.
+- browser check of the four Chapter 7 map images and their captions.
 
 ## GitHub Pages delivery
 
@@ -210,18 +192,18 @@ The intended static deployment source is the `docs/` directory. After changes ar
 3. select the `main` branch and `/docs` folder; and
 4. verify the deployed URL by requesting it with HTTP.
 
-The GitHub Pages URL is currently verified as reachable. Final national data
-publication remains blocked until the distributed location sample and local
-Hungary boundary are supplied.
+The site source is the `docs/` directory. Generated website assets are not
+ignored by Git; raw and processed data remain ignored. Before publishing,
+confirm the Hungary boundary source/license and redistribution rights for its
+derived maps. Then commit and push the source and `docs/assets/` outputs and
+verify the deployed site and asset URLs. The current national changes have not
+been pushed or verified on GitHub Pages.
 
 ## Outstanding actions
 
-- supply additional geographically distributed ERA5 CSV files;
-- supply a local Hungary boundary;
-- complete and verify the national sample lattice;
-- generate the four required location maps;
+- verify and record the Hungary boundary source and license;
 - commit and push the implementation;
-- enable GitHub Pages and verify the deployed URL;
+- verify the updated GitHub Pages deployment and all generated asset URLs;
 - confirm the public repository and submit public links externally.
 
 Student tools, prompts, manual corrections and retrospective content must be

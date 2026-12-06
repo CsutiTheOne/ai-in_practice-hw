@@ -1,4 +1,5 @@
 import csv
+import math
 from pathlib import Path
 from typing import Iterable
 
@@ -104,8 +105,8 @@ def load_open_meteo_csv(path: Path) -> tuple[pd.DataFrame, list[dict[str, object
         raise ValueError(f"{path}: one or more dates could not be parsed")
 
     try:
-        requested_latitude = float(metadata["latitude"])
-        requested_longitude = float(metadata["longitude"])
+        metadata_latitude = float(metadata["latitude"])
+        metadata_longitude = float(metadata["longitude"])
     except (KeyError, ValueError) as exc:
         raise ValueError(f"{path}: metadata must contain numeric latitude and longitude") from exc
 
@@ -124,12 +125,27 @@ def load_open_meteo_csv(path: Path) -> tuple[pd.DataFrame, list[dict[str, object
             raise ValueError(f"{path}: multi-location CSV contains missing coordinates")
         frame["latitude"] = pd.to_numeric(frame["latitude"], errors="coerce")
         frame["longitude"] = pd.to_numeric(frame["longitude"], errors="coerce")
+        requested_latitude = metadata_latitude
+        requested_longitude = metadata_longitude
     else:
-        returned_latitude = requested_latitude
-        returned_longitude = requested_longitude
+        returned_latitude = metadata_latitude
+        returned_longitude = metadata_longitude
         frame["location_id"] = f"lat_{returned_latitude:.3f}_lon_{returned_longitude:.3f}"
         frame["latitude"] = returned_latitude
         frame["longitude"] = returned_longitude
+        requested_latitude = None
+        requested_longitude = None
+
+    if frame["latitude"].isna().any() or frame["longitude"].isna().any():
+        raise ValueError(f"{path}: returned coordinates must be numeric")
+    invalid_coordinates = frame[
+        ~frame["latitude"].map(math.isfinite)
+        | ~frame["longitude"].map(math.isfinite)
+        | ~frame["latitude"].between(-90, 90)
+        | ~frame["longitude"].between(-180, 180)
+    ]
+    if not invalid_coordinates.empty:
+        raise ValueError(f"{path}: returned coordinates are outside WGS84 ranges")
 
     frame["requested_latitude"] = requested_latitude
     frame["requested_longitude"] = requested_longitude
