@@ -79,9 +79,12 @@ geographically distributed ERA5 locations.
   autocorrelation diagnostics, warming-period comparison, five-year averages, and
   regional four-metric slopes.
 - Added `src/extrapolation.py` for the 1956-2005 training split, 2006-2025 holdout,
-  constant training-mean baseline, full-history refit, and 2026-2050 extrapolation.
+  constant training-mean baseline, full-history refit, and conditional 2026-2050
+  extrapolation. The 2050 endpoint is 25 years beyond the last observation and is
+  not validated by the 2006-2025 holdout.
 - Added deterministic tests for known trends, constant series, slope units,
-  temporal holdout, baseline comparison, and linear fitting.
+  temporal holdout, baseline comparison, linear fitting, and the 2026-2050 output
+  range.
 - Persisted local-only trend, moving-average, grid-trend, and model outputs.
 - All outputs retain the ERA5 reanalysis and sparse/local-only limitations.
 
@@ -90,7 +93,8 @@ geographically distributed ERA5 locations.
 - Added `src/visualization.py` for a shared dark Matplotlib style and static SVG
   charts covering annual temperature, temperature anomaly, seasonal temperature,
   hot days, heatwaves, annual precipitation, precipitation anomaly, seasonal
-  precipitation, rainy days, CDD, and conditional 2050 extrapolation.
+  precipitation, rainy days, CDD, and conditional 2050 extrapolation. The
+  extrapolation is not presented as a physical forecast and has no uncertainty band.
 - Added `src/export.py` for standards-compliant `results.json` and a stable figure
   manifest.
 - Integrated chart generation and export into `run_pipeline.py`.
