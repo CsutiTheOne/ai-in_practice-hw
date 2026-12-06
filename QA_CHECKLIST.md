@@ -16,9 +16,9 @@
 | AC10 sticky navigation | Sticky chapter navigation and chapter anchor links present | Pass |
 | AC11 JSON and article values | Article values are loaded from `results.json`; spot-check metrics agree | Pass |
 | AC12 no climate runtime requests | Frontend requests only static JSON; pipeline only reads local files | Pass |
-| AC13 public Git repository | Repository state is local; public repository not verified | External blocker |
-| AC14 GitHub Pages | Deployment URL not verified by an HTTP/deployment check | External blocker |
-| AC15 README | Existing README is present but does not yet fully cover actual Stage 01-06 setup and AI record | Needs Stage 07 |
+| AC13 public Git repository | Public repository URL returned HTTP 200 | Pass |
+| AC14 GitHub Pages | HTML URL returned HTTP 200; generated JSON/chart assets initially returned 404 and require the new asset commit | Partial |
+| AC15 README | README covers setup, data, methodology, limitations, structure, and delivery status | Pass |
 | AC16 ERA5 and limitations | JSON and article document ERA5 reanalysis and local-only limitations | Pass |
 | AC17 no fabricated findings | No synthetic climate observations or national claims; remaining data is unavailable | Pass |
 
@@ -56,5 +56,6 @@ ERA5 output and must not be used as QA evidence.
   a local Hungary boundary.
 - Browser automation was not available; static HTTP response and asset/JSON checks
   were used instead.
-- Public repository and GitHub Pages deployment were not verified.
+- Public HTML deployment was reachable, but generated `docs/assets/` files were
+  excluded from Git and initially returned 404 until included and pushed.
 - Student external submission and assignment actions remain outside the repository.

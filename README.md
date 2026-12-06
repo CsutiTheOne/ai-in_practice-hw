@@ -6,6 +6,9 @@ BME AI in Practice homework 9: a static climate data story for the
 **Student:** Csutár Márk Tibor (`LMVWRE`)  
 **Course:** AI in Practice - Homework 9
 
+**Live website:** https://csutitheone.github.io/ai-in_practice-hw/
+**Public repository:** https://github.com/CsutiTheOne/ai-in_practice-hw
+
 ## Project status
 
 The repository contains a working **one-location, local-only development
@@ -21,9 +24,10 @@ National readiness is blocked until:
 Do not present the available Budapest-area results as official national
 findings or as an exact area-weighted average.
 
-**Publication status:** not pushed or verified. A public GitHub Pages deployment
-must not be claimed until a commit is pushed and the deployed URL returns a
-successful response.
+**Publication status:** pushed to GitHub and the GitHub Pages URL was verified
+with HTTP 200. The static HTML loads, but the generated chart/JSON assets must
+also be committed and pushed; they were initially excluded by `.gitignore`.
+National climate readiness remains blocked by missing input data.
 
 ## Assignment
 
@@ -199,16 +203,16 @@ Browser automation and visual desktop verification were not available.
 
 ## GitHub Pages delivery
 
-The intended static deployment source is the `docs/` directory. After changes
-are committed and pushed:
+The intended static deployment source is the `docs/` directory. After changes are committed and pushed:
 
 1. open repository Settings;
 2. open Pages;
 3. select the `main` branch and `/docs` folder; and
 4. verify the deployed URL by requesting it with HTTP.
 
-No GitHub Pages workflow or public live URL is claimed as verified here.
-The repository changes have not been pushed by this implementation.
+The GitHub Pages URL is currently verified as reachable. Final national data
+publication remains blocked until the distributed location sample and local
+Hungary boundary are supplied.
 
 ## Outstanding actions
 

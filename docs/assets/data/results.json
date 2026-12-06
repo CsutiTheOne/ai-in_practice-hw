@@ -1,0 +1,1074 @@
+{
+  "metadata": {
+    "scope": "local_only",
+    "national_stage_ready": false,
+    "source": "Open-Meteo Historical Weather API",
+    "model": "ERA5 reanalysis",
+    "period": "1956-2025",
+    "sample_location_count": 1,
+    "coordinates": [
+      {
+        "location_id": "lat_47.500_lon_19.000",
+        "latitude": 47.5,
+        "longitude": 19.0
+      }
+    ],
+    "weighting": "normalized cosine of latitude",
+    "limitations": [
+      "Single-location development output; not a national climate estimate.",
+      "National readiness remains blocked until a local Hungary boundary and distributed locations are supplied.",
+      "ERA5 is reanalysis, not direct station observations."
+    ]
+  },
+  "headline": {
+    "annual_mean_temperature": {
+      "latest_year": 2025,
+      "latest_value": 11.75780821917808,
+      "trend_per_decade": 0.2854561352375407,
+      "unit": "degrees_c"
+    },
+    "hot_days": {
+      "latest_year": 2025,
+      "latest_value": 38.0,
+      "trend_per_decade": 3.333333333333333,
+      "unit": "days"
+    },
+    "annual_precipitation": {
+      "latest_year": 2025,
+      "latest_value": 494.4,
+      "trend_per_decade": -2.3809523809523268,
+      "unit": "mm"
+    }
+  },
+  "trend_summary": {
+    "scope": "local_only",
+    "national_stage_ready": false,
+    "method": "two-sided Mann-Kendall with Sen slope",
+    "alpha": 0.05,
+    "multiple_testing": "exploratory; no multiplicity correction",
+    "autocorrelation_diagnostic": "lag-1 autocorrelation reported; unadjusted Mann-Kendall p-values may be affected",
+    "slope_units": "per_decade",
+    "results": [
+      {
+        "indicator": "annual_mean_temperature",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 70,
+        "slope_per_decade": 0.2854561352375407,
+        "p_value": 1.1087585995708037e-07,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.4335403726708074,
+        "autocorrelation_lag1": 0.5846346010876812
+      },
+      {
+        "indicator": "hot_days",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 70,
+        "slope_per_decade": 3.333333333333333,
+        "p_value": 1.507120065079106e-07,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.43326132289803104,
+        "autocorrelation_lag1": 0.43465687895542104
+      },
+      {
+        "indicator": "annual_precipitation",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "mm",
+        "n": 70,
+        "slope_per_decade": -2.3809523809523268,
+        "p_value": 0.7264839800359277,
+        "significant": false,
+        "direction": "decreasing",
+        "tau": -0.028571428571428574,
+        "autocorrelation_lag1": -0.13075606050669653
+      },
+      {
+        "indicator": "rainy_days",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 70,
+        "slope_per_decade": -1.1764705882352942,
+        "p_value": 0.1772152457664269,
+        "significant": false,
+        "direction": "decreasing",
+        "tau": -0.11104521541818788,
+        "autocorrelation_lag1": -0.06740466623162822
+      },
+      {
+        "indicator": "consecutive_dry_days",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 70,
+        "slope_per_decade": 0.0,
+        "p_value": 0.850781585714335,
+        "significant": false,
+        "direction": "no trend",
+        "tau": 0.01570267603943797,
+        "autocorrelation_lag1": -0.1391976187535722
+      },
+      {
+        "indicator": "heatwave_event_count",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "events",
+        "n": 70,
+        "slope_per_decade": 0.2564102564102564,
+        "p_value": 3.490235500386079e-05,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.37246332861777703,
+        "autocorrelation_lag1": 0.34064209209613816
+      },
+      {
+        "indicator": "heatwave_total_days",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 70,
+        "slope_per_decade": 0.9433962264150944,
+        "p_value": 0.00025663690585798175,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.3174864573037569,
+        "autocorrelation_lag1": 0.18779975550794856
+      },
+      {
+        "indicator": "heatwave_average_duration",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 47,
+        "slope_per_decade": 0.0,
+        "p_value": 0.9698947219332503,
+        "significant": false,
+        "direction": "no trend",
+        "tau": -0.004041876556292797,
+        "autocorrelation_lag1": -0.2994870206342689
+      },
+      {
+        "indicator": "heatwave_longest_duration",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "days",
+        "n": 70,
+        "slope_per_decade": 0.3333333333333333,
+        "p_value": 0.00493576662692489,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.24755405685841514,
+        "autocorrelation_lag1": 0.1930504540913025
+      },
+      {
+        "indicator": "heatwave_intensity",
+        "season": "annual",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 47,
+        "slope_per_decade": 0.04226579520697139,
+        "p_value": 0.4039534087783764,
+        "significant": false,
+        "direction": "increasing",
+        "tau": 0.08425929537864946,
+        "autocorrelation_lag1": -0.06937343114757011
+      },
+      {
+        "indicator": "DJF_mean_temperature",
+        "season": "DJF",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 69,
+        "slope_per_decade": 0.27878352490421454,
+        "p_value": 0.009897231470793133,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.21227621483375955,
+        "autocorrelation_lag1": 0.3117253340385877
+      },
+      {
+        "indicator": "MAM_mean_temperature",
+        "season": "MAM",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 70,
+        "slope_per_decade": 0.25250836120401404,
+        "p_value": 0.00012161362686814523,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.31393663957451795,
+        "autocorrelation_lag1": 0.17308130943612418
+      },
+      {
+        "indicator": "JJA_mean_temperature",
+        "season": "JJA",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 70,
+        "slope_per_decade": 0.3836050724637685,
+        "p_value": 1.139704381127268e-08,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.466349150608057,
+        "autocorrelation_lag1": 0.5853219256455865
+      },
+      {
+        "indicator": "SON_mean_temperature",
+        "season": "SON",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "degrees_c",
+        "n": 70,
+        "slope_per_decade": 0.17301303347814956,
+        "p_value": 0.00876688348189741,
+        "significant": true,
+        "direction": "increasing",
+        "tau": 0.21407867494824015,
+        "autocorrelation_lag1": 0.18130666365560327
+      },
+      {
+        "indicator": "DJF_precipitation",
+        "season": "DJF",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "mm",
+        "n": 69,
+        "slope_per_decade": -1.3252032520325208,
+        "p_value": 0.604482299198277,
+        "significant": false,
+        "direction": "decreasing",
+        "tau": -0.042643927118346345,
+        "autocorrelation_lag1": -0.044418078587696884
+      },
+      {
+        "indicator": "MAM_precipitation",
+        "season": "MAM",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "mm",
+        "n": 70,
+        "slope_per_decade": -2.6935483870967767,
+        "p_value": 0.2916529295405771,
+        "significant": false,
+        "direction": "decreasing",
+        "tau": -0.08614620188852207,
+        "autocorrelation_lag1": -0.3292269171379481
+      },
+      {
+        "indicator": "JJA_precipitation",
+        "season": "JJA",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "mm",
+        "n": 70,
+        "slope_per_decade": -2.1764705882352873,
+        "p_value": 0.6015486286219284,
+        "significant": false,
+        "direction": "decreasing",
+        "tau": -0.04265010351966874,
+        "autocorrelation_lag1": -0.11590991654409144
+      },
+      {
+        "indicator": "SON_precipitation",
+        "season": "SON",
+        "period": [
+          1956,
+          2025
+        ],
+        "unit": "mm",
+        "n": 70,
+        "slope_per_decade": 5.727272727272724,
+        "p_value": 0.07190348915530982,
+        "significant": false,
+        "direction": "increasing",
+        "tau": 0.14699792960662528,
+        "autocorrelation_lag1": -0.01304556217548884
+      }
+    ],
+    "warming_acceleration": {
+      "indicator": "annual_mean_temperature",
+      "before_period": [
+        1956,
+        1979
+      ],
+      "after_period": [
+        1980,
+        2025
+      ],
+      "before_slope_per_decade": -0.07954957685476463,
+      "after_slope_per_decade": 0.5265353480264778,
+      "claim": "Descriptive comparison only; not a claim of statistically proven acceleration."
+    },
+    "limitations": [
+      "ERA5 is reanalysis, not direct station observations.",
+      "The local-only series is not a national estimate.",
+      "Grid slopes describe only supplied sample locations."
+    ]
+  },
+  "model_evaluation": {
+    "scope": "local_only",
+    "national_stage_ready": false,
+    "train_period": [
+      1956,
+      2005
+    ],
+    "test_period": [
+      2006,
+      2025
+    ],
+    "horizon": [
+      2026,
+      2035
+    ],
+    "model": "ordinary least squares linear regression",
+    "baseline": "constant training-period mean",
+    "baseline_training_mean_c": 10.191009431843701,
+    "training_coefficients": {
+      "intercept_c": -4.9405393138615565,
+      "slope_c_per_year": 0.007640266975867333
+    },
+    "full_coefficients": {
+      "intercept_c": -45.96192158944091,
+      "slope_c_per_year": 0.028410325585587006
+    },
+    "evaluation": {
+      "model_mae_c": 1.1441692293355754,
+      "model_rmse_c": 1.2652923869000434,
+      "baseline_mae_c": 1.392377198892132,
+      "baseline_rmse_c": 1.516511621907504
+    },
+    "historical": [
+      {
+        "year": 1956,
+        "value": 8.901366120218581
+      },
+      {
+        "year": 1957,
+        "value": 10.338630136986302
+      },
+      {
+        "year": 1958,
+        "value": 10.345479452054795
+      },
+      {
+        "year": 1959,
+        "value": 10.798904109589042
+      },
+      {
+        "year": 1960,
+        "value": 10.590710382513661
+      },
+      {
+        "year": 1961,
+        "value": 11.266575342465753
+      },
+      {
+        "year": 1962,
+        "value": 9.834520547945207
+      },
+      {
+        "year": 1963,
+        "value": 9.661369863013698
+      },
+      {
+        "year": 1964,
+        "value": 9.688251366120218
+      },
+      {
+        "year": 1965,
+        "value": 9.166301369863014
+      },
+      {
+        "year": 1966,
+        "value": 10.912876712328767
+      },
+      {
+        "year": 1967,
+        "value": 10.498904109589041
+      },
+      {
+        "year": 1968,
+        "value": 10.247540983606557
+      },
+      {
+        "year": 1969,
+        "value": 9.829589041095891
+      },
+      {
+        "year": 1970,
+        "value": 9.611232876712327
+      },
+      {
+        "year": 1971,
+        "value": 10.246301369863014
+      },
+      {
+        "year": 1972,
+        "value": 10.185245901639345
+      },
+      {
+        "year": 1973,
+        "value": 10.143013698630137
+      },
+      {
+        "year": 1974,
+        "value": 10.753698630136988
+      },
+      {
+        "year": 1975,
+        "value": 10.7586301369863
+      },
+      {
+        "year": 1976,
+        "value": 9.87568306010929
+      },
+      {
+        "year": 1977,
+        "value": 9.981095890410959
+      },
+      {
+        "year": 1978,
+        "value": 9.280821917808218
+      },
+      {
+        "year": 1979,
+        "value": 10.241643835616438
+      },
+      {
+        "year": 1980,
+        "value": 8.80983606557377
+      },
+      {
+        "year": 1981,
+        "value": 10.310684931506849
+      },
+      {
+        "year": 1982,
+        "value": 10.133424657534247
+      },
+      {
+        "year": 1983,
+        "value": 10.71972602739726
+      },
+      {
+        "year": 1984,
+        "value": 9.714754098360656
+      },
+      {
+        "year": 1985,
+        "value": 9.155616438356164
+      },
+      {
+        "year": 1986,
+        "value": 9.909863013698631
+      },
+      {
+        "year": 1987,
+        "value": 9.504657534246574
+      },
+      {
+        "year": 1988,
+        "value": 10.289344262295083
+      },
+      {
+        "year": 1989,
+        "value": 10.703013698630137
+      },
+      {
+        "year": 1990,
+        "value": 10.647671232876712
+      },
+      {
+        "year": 1991,
+        "value": 9.562465753424657
+      },
+      {
+        "year": 1992,
+        "value": 11.050819672131148
+      },
+      {
+        "year": 1993,
+        "value": 10.166575342465753
+      },
+      {
+        "year": 1994,
+        "value": 11.624383561643835
+      },
+      {
+        "year": 1995,
+        "value": 10.44986301369863
+      },
+      {
+        "year": 1996,
+        "value": 9.165573770491804
+      },
+      {
+        "year": 1997,
+        "value": 9.958356164383563
+      },
+      {
+        "year": 1998,
+        "value": 10.324657534246576
+      },
+      {
+        "year": 1999,
+        "value": 10.511780821917808
+      },
+      {
+        "year": 2000,
+        "value": 11.575409836065575
+      },
+      {
+        "year": 2001,
+        "value": 10.297534246575342
+      },
+      {
+        "year": 2002,
+        "value": 11.27945205479452
+      },
+      {
+        "year": 2003,
+        "value": 10.456986301369863
+      },
+      {
+        "year": 2004,
+        "value": 10.083333333333334
+      },
+      {
+        "year": 2005,
+        "value": 9.986301369863012
+      },
+      {
+        "year": 2006,
+        "value": 10.795616438356165
+      },
+      {
+        "year": 2007,
+        "value": 11.94027397260274
+      },
+      {
+        "year": 2008,
+        "value": 11.57431693989071
+      },
+      {
+        "year": 2009,
+        "value": 11.395068493150687
+      },
+      {
+        "year": 2010,
+        "value": 10.224383561643835
+      },
+      {
+        "year": 2011,
+        "value": 10.947397260273974
+      },
+      {
+        "year": 2012,
+        "value": 11.636065573770493
+      },
+      {
+        "year": 2013,
+        "value": 11.236712328767123
+      },
+      {
+        "year": 2014,
+        "value": 12.138356164383561
+      },
+      {
+        "year": 2015,
+        "value": 11.752054794520548
+      },
+      {
+        "year": 2016,
+        "value": 11.056284153005462
+      },
+      {
+        "year": 2017,
+        "value": 11.123835616438356
+      },
+      {
+        "year": 2018,
+        "value": 12.058356164383563
+      },
+      {
+        "year": 2019,
+        "value": 12.168493150684931
+      },
+      {
+        "year": 2020,
+        "value": 11.601366120218577
+      },
+      {
+        "year": 2021,
+        "value": 11.023013698630136
+      },
+      {
+        "year": 2022,
+        "value": 12.100273972602741
+      },
+      {
+        "year": 2023,
+        "value": 12.328493150684933
+      },
+      {
+        "year": 2024,
+        "value": 12.809562841530056
+      },
+      {
+        "year": 2025,
+        "value": 11.75780821917808
+      }
+    ],
+    "historical_predictions": [
+      {
+        "year": 1956,
+        "value": 9.60867525596727
+      },
+      {
+        "year": 1957,
+        "value": 9.63708558155286
+      },
+      {
+        "year": 1958,
+        "value": 9.665495907138443
+      },
+      {
+        "year": 1959,
+        "value": 9.693906232724032
+      },
+      {
+        "year": 1960,
+        "value": 9.722316558309622
+      },
+      {
+        "year": 1961,
+        "value": 9.750726883895204
+      },
+      {
+        "year": 1962,
+        "value": 9.779137209480794
+      },
+      {
+        "year": 1963,
+        "value": 9.807547535066384
+      },
+      {
+        "year": 1964,
+        "value": 9.835957860651966
+      },
+      {
+        "year": 1965,
+        "value": 9.864368186237556
+      },
+      {
+        "year": 1966,
+        "value": 9.892778511823138
+      },
+      {
+        "year": 1967,
+        "value": 9.921188837408728
+      },
+      {
+        "year": 1968,
+        "value": 9.949599162994318
+      },
+      {
+        "year": 1969,
+        "value": 9.9780094885799
+      },
+      {
+        "year": 1970,
+        "value": 10.00641981416549
+      },
+      {
+        "year": 1971,
+        "value": 10.03483013975108
+      },
+      {
+        "year": 1972,
+        "value": 10.063240465336662
+      },
+      {
+        "year": 1973,
+        "value": 10.091650790922252
+      },
+      {
+        "year": 1974,
+        "value": 10.120061116507834
+      },
+      {
+        "year": 1975,
+        "value": 10.148471442093424
+      },
+      {
+        "year": 1976,
+        "value": 10.176881767679014
+      },
+      {
+        "year": 1977,
+        "value": 10.205292093264596
+      },
+      {
+        "year": 1978,
+        "value": 10.233702418850186
+      },
+      {
+        "year": 1979,
+        "value": 10.262112744435775
+      },
+      {
+        "year": 1980,
+        "value": 10.290523070021358
+      },
+      {
+        "year": 1981,
+        "value": 10.318933395606948
+      },
+      {
+        "year": 1982,
+        "value": 10.347343721192537
+      },
+      {
+        "year": 1983,
+        "value": 10.37575404677812
+      },
+      {
+        "year": 1984,
+        "value": 10.40416437236371
+      },
+      {
+        "year": 1985,
+        "value": 10.432574697949292
+      },
+      {
+        "year": 1986,
+        "value": 10.460985023534882
+      },
+      {
+        "year": 1987,
+        "value": 10.489395349120471
+      },
+      {
+        "year": 1988,
+        "value": 10.517805674706054
+      },
+      {
+        "year": 1989,
+        "value": 10.546216000291643
+      },
+      {
+        "year": 1990,
+        "value": 10.574626325877233
+      },
+      {
+        "year": 1991,
+        "value": 10.603036651462816
+      },
+      {
+        "year": 1992,
+        "value": 10.631446977048405
+      },
+      {
+        "year": 1993,
+        "value": 10.659857302633988
+      },
+      {
+        "year": 1994,
+        "value": 10.688267628219577
+      },
+      {
+        "year": 1995,
+        "value": 10.716677953805167
+      },
+      {
+        "year": 1996,
+        "value": 10.74508827939075
+      },
+      {
+        "year": 1997,
+        "value": 10.77349860497634
+      },
+      {
+        "year": 1998,
+        "value": 10.801908930561929
+      },
+      {
+        "year": 1999,
+        "value": 10.830319256147511
+      },
+      {
+        "year": 2000,
+        "value": 10.858729581733101
+      },
+      {
+        "year": 2001,
+        "value": 10.887139907318684
+      },
+      {
+        "year": 2002,
+        "value": 10.915550232904273
+      },
+      {
+        "year": 2003,
+        "value": 10.943960558489863
+      },
+      {
+        "year": 2004,
+        "value": 10.972370884075445
+      },
+      {
+        "year": 2005,
+        "value": 11.000781209661035
+      },
+      {
+        "year": 2006,
+        "value": 11.029191535246625
+      },
+      {
+        "year": 2007,
+        "value": 11.057601860832207
+      },
+      {
+        "year": 2008,
+        "value": 11.086012186417797
+      },
+      {
+        "year": 2009,
+        "value": 11.11442251200338
+      },
+      {
+        "year": 2010,
+        "value": 11.14283283758897
+      },
+      {
+        "year": 2011,
+        "value": 11.171243163174559
+      },
+      {
+        "year": 2012,
+        "value": 11.199653488760141
+      },
+      {
+        "year": 2013,
+        "value": 11.228063814345731
+      },
+      {
+        "year": 2014,
+        "value": 11.25647413993132
+      },
+      {
+        "year": 2015,
+        "value": 11.284884465516903
+      },
+      {
+        "year": 2016,
+        "value": 11.313294791102493
+      },
+      {
+        "year": 2017,
+        "value": 11.341705116688082
+      },
+      {
+        "year": 2018,
+        "value": 11.370115442273665
+      },
+      {
+        "year": 2019,
+        "value": 11.398525767859255
+      },
+      {
+        "year": 2020,
+        "value": 11.426936093444837
+      },
+      {
+        "year": 2021,
+        "value": 11.455346419030427
+      },
+      {
+        "year": 2022,
+        "value": 11.483756744616016
+      },
+      {
+        "year": 2023,
+        "value": 11.512167070201599
+      },
+      {
+        "year": 2024,
+        "value": 11.540577395787189
+      },
+      {
+        "year": 2025,
+        "value": 11.568987721372778
+      }
+    ],
+    "future": [
+      {
+        "year": 2026,
+        "value": 11.59739804695836
+      },
+      {
+        "year": 2027,
+        "value": 11.62580837254395
+      },
+      {
+        "year": 2028,
+        "value": 11.654218698129533
+      },
+      {
+        "year": 2029,
+        "value": 11.682629023715123
+      },
+      {
+        "year": 2030,
+        "value": 11.711039349300712
+      },
+      {
+        "year": 2031,
+        "value": 11.739449674886295
+      },
+      {
+        "year": 2032,
+        "value": 11.767860000471885
+      },
+      {
+        "year": 2033,
+        "value": 11.796270326057474
+      },
+      {
+        "year": 2034,
+        "value": 11.824680651643057
+      },
+      {
+        "year": 2035,
+        "value": 11.853090977228646
+      }
+    ],
+    "extrapolation_warning": "Conditional extrapolation, not a physical climate forecast. Emissions, nonlinear change, and natural variability are not modeled.",
+    "limitations": [
+      "ERA5 reanalysis series",
+      "Sparse sample or local-only development series",
+      "No uncertainty bands"
+    ]
+  },
+  "figure_manifest": [
+    {
+      "key": "temperature_annual",
+      "path": "assets/charts/temperature_annual.svg",
+      "title": "Annual mean temperature",
+      "description": "Local 47.5° N, 19.0° E series with five-year complete-year moving mean."
+    },
+    {
+      "key": "temperature_anomaly",
+      "path": "assets/charts/temperature_anomaly.svg",
+      "title": "Annual temperature anomaly",
+      "description": "Annual local mean minus the 1961-1990 local mean."
+    },
+    {
+      "key": "seasonal_temperature",
+      "path": "assets/charts/seasonal_temperature.svg",
+      "title": "Seasonal mean temperatures",
+      "description": "DJF, MAM, JJA, and SON local daily mean temperatures."
+    },
+    {
+      "key": "hot_days",
+      "path": "assets/charts/hot_days.svg",
+      "title": "Annual hot days",
+      "description": "Days per year with local daily maximum temperature at least 30 °C."
+    },
+    {
+      "key": "heatwaves",
+      "path": "assets/charts/heatwaves.svg",
+      "title": "Heatwave indicators",
+      "description": "Five local heatwave metrics using continuous qualifying temperature runs."
+    },
+    {
+      "key": "precipitation_annual",
+      "path": "assets/charts/precipitation_annual.svg",
+      "title": "Annual precipitation",
+      "description": "Annual local precipitation total."
+    },
+    {
+      "key": "precipitation_anomaly",
+      "path": "assets/charts/precipitation_anomaly.svg",
+      "title": "Annual precipitation anomaly",
+      "description": "Annual local precipitation minus the 1961-1990 local mean."
+    },
+    {
+      "key": "seasonal_precipitation",
+      "path": "assets/charts/seasonal_precipitation.svg",
+      "title": "Seasonal precipitation",
+      "description": "DJF, MAM, JJA, and SON local precipitation totals."
+    },
+    {
+      "key": "rainy_days",
+      "path": "assets/charts/rainy_days.svg",
+      "title": "Annual rainy days",
+      "description": "Days per year with local precipitation at least 1 mm."
+    },
+    {
+      "key": "cdd",
+      "path": "assets/charts/cdd.svg",
+      "title": "Annual consecutive dry days",
+      "description": "Local annual longest run of precipitation below 1 mm; a CDD drought proxy."
+    },
+    {
+      "key": "extrapolation",
+      "path": "assets/charts/extrapolation.svg",
+      "title": "Temperature outlook to 2035",
+      "description": "Local observations and dashed linear extrapolation; no uncertainty band."
+    }
+  ]
+}

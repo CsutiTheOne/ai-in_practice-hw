@@ -141,14 +141,22 @@ Verified:
 - Ran 13 unit tests successfully.
 - Verified local static HTTP responses, JSON validity, JavaScript syntax, and all
   manifest asset paths.
-- The public repository URL was accessible, while the configured GitHub Pages URL
-  returned HTTP 404 and remains unverified.
+- The public repository URL is accessible and GitHub Pages HTML was later
+  reachable with HTTP 200. Live generated assets returned 404 until published.
 
 ## Stage 07 - Documentation and delivery
 
 - Replaced stale README claims with factual local-only implementation status,
   setup commands, manual data instructions, methodology, local model metrics,
   repository structure, publication instructions, and external blockers.
-- Documented that the implementation is unpushed and GitHub Pages is not verified.
-- No public repository or deployment verification was claimed.
+- Documented that GitHub Pages HTML is reachable and that generated assets still
+  need inclusion in a pushed commit.
+- No public deployment was claimed complete until asset paths are verified.
 - No public deployment or homework submission was claimed.
+
+After the repository was pushed, the public repository and GitHub Pages HTML were
+verified with HTTP 200. A deeper asset check found
+`docs/assets/` excluded by `.gitignore`, so live JSON and SVG assets initially
+returned 404. Stage 07 updates remove that ignore rule and require a new commit
+and push before asset deployment is complete. National data completion remains
+blocked independently of deployment.
