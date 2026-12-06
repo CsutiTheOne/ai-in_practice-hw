@@ -31,12 +31,12 @@ Prologe: *I originally planned to use Google Antigravity, due to previous great 
         - Exchanging messages on proposed solutions, and my confirmations/choices what the include/modify.
         - Which data source should be used, in what format, adressing api call limit.
 
-2) **~~Slave driving~~ Implementing:** After manually downloading Budapest part of the data, I sequentually passed each prompt markdown from the prompts folder to copilot, and oversaw it working and which commands it wanted to execute.
+2) **Implementing:** After manually downloading Budapest part of the data, I sequentually passed each prompt markdown from the prompts folder to copilot, and oversaw it working and which commands it wanted to execute.
     - Key prompts for this phase are the ones in prompts folder
     - Interesting observations: 
         - When I wanted to see how far it got by asking "How can I see what's done so far in the browser"? It assumed the finishline is reached and proposed changes to the specifications to exclude what is still waiting for implementation.
 
-3) **~~Slop maintenance~~ Debugging:** 
+3) **Debugging:** 
     - UI/UX issues
         - **Summary of key prompts:** Ask-act prompt pairs. First in ask mode, I described what the experienced issues with the page in detail (plots hard to make out, or were empty), and asked how it can be fixed. Then in agent mode told copilot to proceed.
         - Issue copilot couldn't fix: At first the sticky charts overhang their chapter, covering up text at the end the previous chapter. The current fade in is a workaround I instructed it to go with after multiple turns of failed fix attempts.
