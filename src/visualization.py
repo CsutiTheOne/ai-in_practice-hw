@@ -1,0 +1,239 @@
+import json
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import pandas as pd
+
+from src.config import CHARTS_DIR, MAPS_DIR
+
+
+plt.rcParams.update({
+    "figure.facecolor": "#111827",
+    "axes.facecolor": "#111827",
+    "axes.edgecolor": "#94a3b8",
+    "axes.labelcolor": "#e2e8f0",
+    "text.color": "#e2e8f0",
+    "xtick.color": "#cbd5e1",
+    "ytick.color": "#cbd5e1",
+    "grid.color": "#334155",
+    "grid.alpha": 0.45,
+    "font.size": 10,
+})
+
+
+def save_svg(fig: plt.Figure, path: Path) -> str:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, format="svg", bbox_inches="tight")
+    plt.close(fig)
+    return path.as_posix()
+
+
+def line_chart(
+    frame: pd.DataFrame,
+    x: str,
+    y: str,
+    title: str,
+    ylabel: str,
+    filename: str,
+    moving: str | None = None,
+    color: str = "#fb923c",
+) -> str:
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.plot(frame[x], frame[y], color=color, linewidth=1.5, label="Local series")
+    if moving:
+        ax.plot(frame[x], frame[moving], color="#fef3c7", linewidth=2.2, label="5-year mean")
+    ax.set_title(title)
+    ax.set_xlabel("Year")
+    ax.set_ylabel(ylabel)
+    ax.grid(axis="both")
+    ax.legend(frameon=False)
+    return save_svg(fig, CHARTS_DIR / filename)
+
+
+def generate_charts(
+    national: pd.DataFrame,
+    grid: pd.DataFrame,
+    model: dict,
+    trends: dict,
+) -> list[dict[str, str]]:
+    manifest: list[dict[str, str]] = []
+    annual = national[national["season"] == "annual"]
+
+    temperature = annual[annual["indicator"] == "annual_mean_temperature"].copy()
+    moving = pd.read_csv(
+        CHARTS_DIR.parents[2] / "data" / "processed" / "moving_averages.csv"
+    )
+    temp_moving = moving[moving["indicator"] == "annual_mean_temperature"]
+    temperature = temperature.merge(
+        temp_moving[["year", "moving_average"]],
+        on="year",
+        how="left",
+    )
+    manifest.append({
+        "key": "temperature_annual",
+        "path": "assets/charts/temperature_annual.svg",
+        "title": "Annual mean temperature",
+        "description": "Local 47.5° N, 19.0° E series with five-year complete-year moving mean.",
+    })
+    line_chart(
+        temperature, "year", "value", "Annual mean temperature",
+        "Temperature (°C)", "temperature_annual.svg", "moving_average"
+    )
+
+    anomaly = annual[annual["indicator"] == "annual_temperature_anomaly"].copy()
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    colors = ["#60a5fa" if value < 0 else "#ef4444" for value in anomaly["value"]]
+    ax.bar(anomaly["year"], anomaly["value"], color=colors, width=0.8)
+    ax.axhline(0, color="#94a3b8", linewidth=1)
+    ax.set(title="Annual temperature anomaly", xlabel="Year", ylabel="Anomaly (°C)")
+    ax.grid(axis="y")
+    save_svg(fig, CHARTS_DIR / "temperature_anomaly.svg")
+    manifest.append({
+        "key": "temperature_anomaly",
+        "path": "assets/charts/temperature_anomaly.svg",
+        "title": "Annual temperature anomaly",
+        "description": "Annual local mean minus the 1961-1990 local mean.",
+    })
+
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
+    for ax, season in zip(axes.flat, ("DJF", "MAM", "JJA", "SON")):
+        subset = annual[annual["indicator"] == f"{season}_mean_temperature"]
+        ax.plot(subset["year"], subset["value"], color="#fb923c", linewidth=1.4)
+        ax.set_title(season)
+        ax.set_ylabel("°C")
+        ax.grid()
+    fig.suptitle("Seasonal mean temperatures")
+    fig.supxlabel("Year")
+    save_svg(fig, CHARTS_DIR / "seasonal_temperature.svg")
+    manifest.append({
+        "key": "seasonal_temperature",
+        "path": "assets/charts/seasonal_temperature.svg",
+        "title": "Seasonal mean temperatures",
+        "description": "DJF, MAM, JJA, and SON local daily mean temperatures.",
+    })
+
+    hot = annual[annual["indicator"] == "hot_days"]
+    line_chart(hot, "year", "value", "Annual hot days", "Days at >=30 °C",
+               "hot_days.svg", color="#dc2626")
+    manifest.append({
+        "key": "hot_days",
+        "path": "assets/charts/hot_days.svg",
+        "title": "Annual hot days",
+        "description": "Days per year with local daily maximum temperature at least 30 °C.",
+    })
+
+    fig, axes = plt.subplots(2, 3, figsize=(12, 7))
+    heatwave_specs = [
+        ("heatwave_event_count", "Event count", "events"),
+        ("heatwave_total_days", "Total days", "days"),
+        ("heatwave_average_duration", "Average duration", "days"),
+        ("heatwave_longest_duration", "Longest duration", "days"),
+        ("heatwave_intensity", "Heatwave intensity", "°C"),
+    ]
+    for ax, (indicator, title, unit) in zip(axes.flat, heatwave_specs):
+        subset = annual[annual["indicator"] == indicator]
+        ax.plot(subset["year"], subset["value"], color="#9f1239", linewidth=1.4)
+        ax.set_title(f"{title} ({unit})")
+        ax.grid()
+    axes.flat[-1].axis("off")
+    fig.suptitle("Heatwave indicators")
+    save_svg(fig, CHARTS_DIR / "heatwaves.svg")
+    manifest.append({
+        "key": "heatwaves",
+        "path": "assets/charts/heatwaves.svg",
+        "title": "Heatwave indicators",
+        "description": "Five local heatwave metrics using continuous qualifying temperature runs.",
+    })
+
+    precip = annual[annual["indicator"] == "annual_precipitation"]
+    line_chart(precip, "year", "value", "Annual precipitation", "Precipitation (mm)",
+               "precipitation_annual.svg", color="#2563eb")
+    manifest.append({
+        "key": "precipitation_annual",
+        "path": "assets/charts/precipitation_annual.svg",
+        "title": "Annual precipitation",
+        "description": "Annual local precipitation total.",
+    })
+
+    precip_anomaly = annual[annual["indicator"] == "annual_precipitation_anomaly"].copy()
+    if not precip_anomaly.empty:
+        fig, ax = plt.subplots(figsize=(9, 4.5))
+        colors = [
+            "#60a5fa" if value >= 0 else "#d97706"
+            for value in precip_anomaly["value"]
+        ]
+        ax.bar(precip_anomaly["year"], precip_anomaly["value"], color=colors, width=0.8)
+        ax.axhline(0, color="#94a3b8", linewidth=1)
+        ax.set(
+            title="Annual precipitation anomaly",
+            xlabel="Year",
+            ylabel="Anomaly (mm)",
+        )
+        ax.grid(axis="y")
+        save_svg(fig, CHARTS_DIR / "precipitation_anomaly.svg")
+        manifest.append({
+            "key": "precipitation_anomaly",
+            "path": "assets/charts/precipitation_anomaly.svg",
+            "title": "Annual precipitation anomaly",
+            "description": "Annual local precipitation minus the 1961-1990 local mean.",
+        })
+
+    fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
+    for ax, season in zip(axes.flat, ("DJF", "MAM", "JJA", "SON")):
+        subset = annual[annual["indicator"] == f"{season}_precipitation"]
+        ax.bar(subset["year"], subset["value"], color="#2563eb", width=0.8)
+        ax.set_title(season)
+        ax.set_ylabel("mm")
+        ax.grid(axis="y")
+    fig.suptitle("Seasonal precipitation")
+    fig.supxlabel("Year")
+    save_svg(fig, CHARTS_DIR / "seasonal_precipitation.svg")
+    manifest.append({
+        "key": "seasonal_precipitation",
+        "path": "assets/charts/seasonal_precipitation.svg",
+        "title": "Seasonal precipitation",
+        "description": "DJF, MAM, JJA, and SON local precipitation totals.",
+    })
+
+    rainy = annual[annual["indicator"] == "rainy_days"]
+    line_chart(rainy, "year", "value", "Annual rainy days", "Days at >=1 mm",
+               "rainy_days.svg", color="#38bdf8")
+    manifest.append({
+        "key": "rainy_days",
+        "path": "assets/charts/rainy_days.svg",
+        "title": "Annual rainy days",
+        "description": "Days per year with local precipitation at least 1 mm.",
+    })
+
+    cdd = annual[annual["indicator"] == "consecutive_dry_days"]
+    line_chart(cdd, "year", "value", "Annual consecutive dry days",
+               "Longest dry run (days)", "cdd.svg", color="#d97706")
+    manifest.append({
+        "key": "cdd",
+        "path": "assets/charts/cdd.svg",
+        "title": "Annual consecutive dry days",
+        "description": "Local annual longest run of precipitation below 1 mm; a CDD drought proxy.",
+    })
+
+    observations = pd.DataFrame(model["historical"]).sort_values("year")
+    future = pd.DataFrame(model["future"])
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    ax.plot(observations["year"], observations["value"], color="#fb923c", label="Observations")
+    ax.plot(
+        future["year"], future["value"], color="#a855f7", linestyle="--",
+        label="2035 extrapolation",
+    )
+    ax.set(title="Temperature outlook to 2035", xlabel="Year", ylabel="Temperature (°C)")
+    ax.grid()
+    ax.legend(frameon=False)
+    save_svg(fig, CHARTS_DIR / "extrapolation.svg")
+    manifest.append({
+        "key": "extrapolation",
+        "path": "assets/charts/extrapolation.svg",
+        "title": "Temperature outlook to 2035",
+        "description": "Local observations and dashed linear extrapolation; no uncertainty band.",
+    })
+
+    return manifest
