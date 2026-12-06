@@ -9,6 +9,14 @@ import pandas as pd
 from src.config import CHARTS_DIR, MAPS_DIR
 
 
+SEASON_LABELS = {
+    "DJF": "Winter (Dec-Feb)",
+    "MAM": "Spring (Mar-May)",
+    "JJA": "Summer (Jun-Aug)",
+    "SON": "Autumn (Sep-Nov)",
+}
+
+
 plt.rcParams.update({
     "figure.facecolor": "#111827",
     "axes.facecolor": "#111827",
@@ -50,6 +58,15 @@ def line_chart(
     ax.grid(axis="both")
     ax.legend(frameon=False)
     return save_svg(fig, CHARTS_DIR / filename)
+
+
+def seasonal_indicator_data(
+    national: pd.DataFrame, season: str, indicator_suffix: str
+) -> pd.DataFrame:
+    indicator = f"{season}_{indicator_suffix}"
+    return national.loc[
+        (national["season"] == season) & (national["indicator"] == indicator)
+    ]
 
 
 def generate_charts(
@@ -98,10 +115,10 @@ def generate_charts(
     })
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
-    for ax, season in zip(axes.flat, ("DJF", "MAM", "JJA", "SON")):
-        subset = annual[annual["indicator"] == f"{season}_mean_temperature"]
+    for ax, season in zip(axes.flat, SEASON_LABELS):
+        subset = seasonal_indicator_data(national, season, "mean_temperature")
         ax.plot(subset["year"], subset["value"], color="#fb923c", linewidth=1.4)
-        ax.set_title(season)
+        ax.set_title(f"{season} - {SEASON_LABELS[season]}")
         ax.set_ylabel("°C")
         ax.grid()
     fig.suptitle("Seasonal mean temperatures")
@@ -111,7 +128,10 @@ def generate_charts(
         "key": "seasonal_temperature",
         "path": "assets/charts/seasonal_temperature.svg",
         "title": "Seasonal mean temperatures",
-        "description": "DJF, MAM, JJA, and SON local daily mean temperatures.",
+        "description": (
+            "Local daily mean temperatures: DJF winter (Dec-Feb), MAM spring "
+            "(Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
+        ),
     })
 
     hot = annual[annual["indicator"] == "hot_days"]
@@ -181,10 +201,10 @@ def generate_charts(
         })
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 7), sharex=True)
-    for ax, season in zip(axes.flat, ("DJF", "MAM", "JJA", "SON")):
-        subset = annual[annual["indicator"] == f"{season}_precipitation"]
+    for ax, season in zip(axes.flat, SEASON_LABELS):
+        subset = seasonal_indicator_data(national, season, "precipitation")
         ax.bar(subset["year"], subset["value"], color="#2563eb", width=0.8)
-        ax.set_title(season)
+        ax.set_title(f"{season} - {SEASON_LABELS[season]}")
         ax.set_ylabel("mm")
         ax.grid(axis="y")
     fig.suptitle("Seasonal precipitation")
@@ -194,7 +214,10 @@ def generate_charts(
         "key": "seasonal_precipitation",
         "path": "assets/charts/seasonal_precipitation.svg",
         "title": "Seasonal precipitation",
-        "description": "DJF, MAM, JJA, and SON local precipitation totals.",
+        "description": (
+            "Local precipitation totals: DJF winter (Dec-Feb), MAM spring "
+            "(Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
+        ),
     })
 
     rainy = annual[annual["indicator"] == "rainy_days"]

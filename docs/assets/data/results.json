@@ -1020,7 +1020,7 @@
       "key": "seasonal_temperature",
       "path": "assets/charts/seasonal_temperature.svg",
       "title": "Seasonal mean temperatures",
-      "description": "DJF, MAM, JJA, and SON local daily mean temperatures."
+      "description": "Local daily mean temperatures: DJF winter (Dec-Feb), MAM spring (Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
     },
     {
       "key": "hot_days",
@@ -1050,7 +1050,7 @@
       "key": "seasonal_precipitation",
       "path": "assets/charts/seasonal_precipitation.svg",
       "title": "Seasonal precipitation",
-      "description": "DJF, MAM, JJA, and SON local precipitation totals."
+      "description": "Local precipitation totals: DJF winter (Dec-Feb), MAM spring (Mar-May), JJA summer (Jun-Aug), and SON autumn (Sep-Nov)."
     },
     {
       "key": "rainy_days",
